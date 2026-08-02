@@ -24,7 +24,7 @@ const CLASSIC = [
   '######.##### # #####.######',
   '     #.##### # #####.#     ',
   '     #.##         ##.#     ',
-  '     #.## ####### ##.#     ',
+  '     #.## ### ### ##.#     ',
   '######.## #     # ##.######',
   '..........#     #..........',
   '######.## #     # ##.######',
@@ -62,6 +62,7 @@ export function create(api) {
   let level, lives, frightened, frightenedTime, ghostsEaten, chainThisPellet;
   let modeTimer, scatterMode, readyTimer, deathTimer;
   let levelToken = 0;
+  let door = { x: 0, y: 0 };
 
   level = 1;
   lives = 3;
@@ -97,6 +98,9 @@ export function create(api) {
     player = { x: spawn.x, y: spawn.y, px: spawn.x, py: spawn.y, dir: [0, 0], want: [0, 0], speed: 6.2, mouth: 0 };
 
     const home = { x: Math.floor(cols / 2), y: Math.floor(rows / 2) };
+    // Ghosts emerge here; 'eaten' ghosts also return here rather than into the
+    // box, so they never have to path their own way back out.
+    door = { x: Math.floor(cols / 2), y: Math.floor(rows / 2) - 2 };
     ghosts = GHOSTS.slice(0, ghostCount).map((g, i) => ({
       ...g,
       x: home.x + (i % 2 ? 1 : -1),
@@ -228,7 +232,7 @@ export function create(api) {
   }
 
   function ghostTarget(g) {
-    if (g.state === 'eaten') return g.home;
+    if (g.state === 'eaten') return door;
     if (frightened) return { x: randInt(cols), y: randInt(rows) };
     if (scatterMode) {
       const corners = [{ x: cols - 2, y: 1 }, { x: 1, y: 1 }, { x: cols - 2, y: rows - 2 }, { x: 1, y: rows - 2 }];
@@ -387,7 +391,12 @@ export function create(api) {
       for (const g of ghosts) {
         if (g.state === 'house') {
           g.release -= dt;
-          if (g.release <= 0) g.state = 'normal';
+          if (g.release <= 0) {
+            g.state = 'normal';
+            g.px = g.x = door.x;
+            g.py = g.y = door.y;
+            g.dir = [0, -1];      // step out through the door
+          }
           continue;
         }
         const gs = g.state === 'eaten' ? g.speed * 2.1 : frightened ? g.speed * 0.55 : g.speed;
@@ -395,7 +404,7 @@ export function create(api) {
         g.want = null;
         gridMove(g, dt, gs, steerGhost);
 
-        if (g.state === 'eaten' && Math.hypot(g.x - g.home.x, g.y - g.home.y) < 1) {
+        if (g.state === 'eaten' && Math.hypot(g.x - door.x, g.y - door.y) < 1) {
           g.state = 'normal';
         }
 
@@ -577,68 +586,135 @@ function drawGhost(ctx, x, y, r, color, t) {
  * Procedural maze — symmetric, pellet-filled, with a central house    *
  * ------------------------------------------------------------------ */
 
+/**
+ * Build a symmetric arcade maze.
+ *
+ * The previous version ran a DFS and then punched random holes, which produced
+ * dead ends, sealed pockets and — because nothing guaranteed the ghost house
+ * connected to anything — ghosts bricked into their own box. This builds the
+ * maze the way an arcade maze is actually shaped: a full lattice of corridors,
+ * then wall blocks merged in only where they do not disconnect the maze.
+ * Every layout it returns is symmetric, fully connected, and has a way out of
+ * the house.
+ */
 function generateMaze(w, h, level) {
+  // Odd dimensions keep the lattice symmetric around the centre column.
+  if (w % 2 === 0) w++;
+  if (h % 2 === 0) h++;
   const half = Math.floor(w / 2);
   const grid = Array.from({ length: h }, () => new Array(w).fill('#'));
 
-  // Carve the left half with a randomised DFS on a coarse lattice.
-  const stack = [{ x: 1, y: 1 }];
-  grid[1][1] = '.';
-  while (stack.length) {
-    const cur = stack[stack.length - 1];
-    const dirs = shuffle([[2, 0], [-2, 0], [0, 2], [0, -2]]);
-    let moved = false;
-    for (const [dx, dy] of dirs) {
-      const nx = cur.x + dx;
-      const ny = cur.y + dy;
-      if (nx <= 0 || ny <= 0 || nx > half || ny >= h - 1) continue;
-      if (grid[ny][nx] === '.') continue;
-      grid[ny][nx] = '.';
-      grid[cur.y + dy / 2][cur.x + dx / 2] = '.';
-      stack.push({ x: nx, y: ny });
-      moved = true;
-      break;
+  // 1. Full corridor lattice: every odd row and odd column is open.
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if (y % 2 === 1 || x % 2 === 1) grid[y][x] = '.';
     }
-    if (!moved) stack.pop();
   }
 
-  // Extra openings so it plays like an arcade maze, not a puzzle maze.
-  const extra = 12 + level * 2;
-  for (let i = 0; i < extra; i++) {
-    const x = randInt(1, half);
-    const y = randInt(1, h - 2);
-    if (grid[y][x] === '#') grid[y][x] = '.';
-  }
-
-  // Mirror to the right half.
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x <= half; x++) grid[y][w - 1 - x] = grid[y][x];
-  }
-
-  // Central ghost house.
   const cx = Math.floor(w / 2);
   const cy = Math.floor(h / 2);
+  const houseCell = (x, y) => x >= cx - 2 && x <= cx + 2 && y >= cy - 1 && y <= cy + 1;
+  const doorCell = (x, y) => x === cx && y === cy - 2;
+
+  // 2. Thicken the walls: close corridor cells to merge neighbouring blocks,
+  //    but only when the maze stays fully connected.
+  const attempts = 90 + level * 8;
+  for (let i = 0; i < attempts; i++) {
+    const x = randInt(1, half - 1);
+    const y = randInt(1, h - 2);
+    if (grid[y][x] === '#') continue;
+    if (houseCell(x, y) || doorCell(x, y)) continue;
+    // Only close a cell that joins two wall blocks, so corridors stay walkable.
+    const horizontalWall = grid[y][x - 1] === '#' && grid[y][x + 1] === '#';
+    const verticalWall = grid[y - 1]?.[x] === '#' && grid[y + 1]?.[x] === '#';
+    if (!horizontalWall && !verticalWall) continue;
+
+    grid[y][x] = '#';
+    mirror(grid, w, h, half);
+    if (!fullyConnected(grid, w, h)) {
+      grid[y][x] = '.';        // undo: that cut the maze in two
+      mirror(grid, w, h, half);
+    }
+  }
+
+  mirror(grid, w, h, half);
+
+  // 3. Ghost house with a real door, and a corridor leading away from it.
   for (let y = cy - 1; y <= cy + 1; y++) {
     for (let x = cx - 2; x <= cx + 2; x++) grid[y][x] = ' ';
   }
   grid[cy - 2][cx] = ' ';
+  for (let y = cy - 3; y >= 1; y--) {
+    if (grid[y][cx] === '.') break;
+    grid[y][cx] = '.';
+  }
 
-  // Side tunnels.
+  // 4. Side tunnels on the house row.
   grid[cy][0] = '.';
   grid[cy][w - 1] = '.';
 
-  // Power pellets in the corners.
-  const corners = [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]];
-  for (const [x, y] of corners) {
-    grid[y][x] = 'o';
-    if (grid[y][x + (x === 1 ? 1 : -1)] === '#') grid[y][x + (x === 1 ? 1 : -1)] = '.';
+  // 5. Player start below the house, with a guaranteed path to it.
+  const startY = Math.min(h - 2, cy + 3);
+  for (let y = cy + 2; y <= startY; y++) {
+    if (grid[y][cx] === '#') grid[y][cx] = '.';
   }
-
-  // Player start below the house.
-  const startY = Math.min(h - 2, cy + 4);
   grid[startY][cx] = 'P';
 
-  // Border.
-  for (let x = 0; x < w; x++) { grid[0][x] = '#'; grid[h - 1][x] = '#'; }
+  // 6. Power pellets in the corners, on cells that exist.
+  for (const [px, py] of [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]]) {
+    if (grid[py][px] !== '#') grid[py][px] = 'o';
+  }
+
+  // 7. Anything still unreachable becomes wall, so the level is completable.
+  pruneUnreachable(grid, w, h, cx, startY);
+
   return grid;
+}
+
+function mirror(grid, w, h, half) {
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < half; x++) grid[y][w - 1 - x] = grid[y][x];
+  }
+}
+
+/** Flood fill from the first open cell; true when it reaches every open cell. */
+function fullyConnected(grid, w, h) {
+  let start = null;
+  let open = 0;
+  for (let y = 1; y < h - 1 && !start; y++) {
+    for (let x = 1; x < w - 1; x++) if (grid[y][x] !== '#') { start = { x, y }; break; }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (grid[y][x] !== '#') open++;
+  if (!start) return false;
+  return floodFill(grid, w, h, start.x, start.y).size === open;
+}
+
+function floodFill(grid, w, h, sx, sy) {
+  const seen = new Set([`${sx},${sy}`]);
+  const queue = [[sx, sy]];
+  while (queue.length) {
+    const [x, y] = queue.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = ((x + dx) % w + w) % w;   // side tunnels wrap
+      const ny = y + dy;
+      if (ny < 0 || ny >= h) continue;
+      if (grid[ny][nx] === '#') continue;
+      const k = `${nx},${ny}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      queue.push([nx, ny]);
+    }
+  }
+  return seen;
+}
+
+/** Wall off any pellet the player could never reach, so a level can be cleared. */
+function pruneUnreachable(grid, w, h, startX, startY) {
+  const reachable = floodFill(grid, w, h, startX, startY);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (grid[y][x] === '#') continue;
+      if (!reachable.has(`${x},${y}`)) grid[y][x] = '#';
+    }
+  }
 }

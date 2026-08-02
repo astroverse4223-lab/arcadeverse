@@ -15,6 +15,7 @@ import { evaluateAchievements, ensureGameRows, bump } from './systems/achievemen
 import { ensureDailyChallenges } from './systems/challenges.js';
 import { activeSeason, SEASON_INFO, markSeasonParticipation, findEgg } from './systems/rewards.js';
 import { screenshot, toggleClip, updateIndicator } from './engine/recorder.js';
+import { initCloud } from './core/cloud.js';
 
 import { homeScreen } from './screens/home.js';
 import { libraryScreen, gameScreen, gameDetailScreen } from './screens/library.js';
@@ -26,7 +27,7 @@ import { leaderboardsScreen } from './screens/leaderboards.js';
 import { profileScreen } from './screens/profile.js';
 import { settingsScreen } from './screens/settings.js';
 import { arcadeScreen } from './screens/arcade.js';
-import { modsScreen, editorScreen } from './screens/mods.js';
+import { accountScreen } from './screens/account.js';
 
 const BOOT_STEPS = [
   ['Loading save data…', 0.12],
@@ -70,6 +71,7 @@ async function boot() {
   await wait(90);
 
   setProgress(...BOOT_STEPS[4]);
+  initCloud().catch(() => {});   // never block boot on the network
   registerScreens();
   initRouter(document.getElementById('screens'));
   registerGlobals();
@@ -104,8 +106,7 @@ function registerScreens() {
   register('profile', profileScreen);
   register('settings', settingsScreen);
   register('arcade', arcadeScreen);
-  register('mods', modsScreen);
-  register('editor', editorScreen);
+  register('account', accountScreen);
 }
 
 /* ------------------------------------------------------------------ *

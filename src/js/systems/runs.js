@@ -11,6 +11,7 @@ import { submitScore, playerRank } from './leaderboard.js';
 import { reportRun, reportXp } from './challenges.js';
 import { seasonMultiplier, markSeasonParticipation } from './rewards.js';
 import { GAME_MAP } from '../data/games.js';
+import { submitScore as submitCloudScore, syncSoon } from '../core/cloud.js';
 
 export function startRun(gameId, mode) {
   state.stats.lastPlayed = Date.now();
@@ -92,6 +93,16 @@ export function finishRun(run) {
 
   /* ---- boards + challenges + achievements ---- */
   const submission = submitScore(run.gameId, score, { mode: run.mode, duration });
+
+  // Fire-and-forget: a leaderboard post must never delay the results screen.
+  submitCloudScore({
+    game: run.gameId,
+    mode: run.mode || 'default',
+    score,
+    duration,
+    lowerIsBetter: !!run.lowerIsBetter,
+  }).catch(() => {});
+  syncSoon();
   reportRun({ ...run, score, duration });
   const unlocked = evaluateAchievements();
   touch('run');

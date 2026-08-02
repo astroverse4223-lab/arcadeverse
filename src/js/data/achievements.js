@@ -114,8 +114,8 @@ add({ id: 'secret_rename', name: 'Identity Crisis', desc: 'Change your username 
 add({ id: 'secret_settings', name: 'Menu Explorer', desc: 'Open every screen in the app.', icon: '🗺️', tier: 'silver', secret: true, type: 'counter', key: 'screensSeen', target: 12 });
 add({ id: 'secret_shot', name: 'Say Cheese', desc: 'Take a screenshot.', icon: '📸', tier: 'bronze', secret: true, type: 'counter', key: 'screenshots', target: 1 });
 add({ id: 'secret_gif', name: 'Highlight Reel', desc: 'Record a gameplay clip.', icon: '🎬', tier: 'silver', secret: true, type: 'counter', key: 'clips', target: 1 });
-add({ id: 'secret_mod', name: 'Modder', desc: 'Install a mod.', icon: '🧩', tier: 'gold', secret: true, type: 'counter', key: 'modsInstalled', target: 1 });
-add({ id: 'secret_editor', name: 'Game Maker', desc: 'Build a game in the editor.', icon: '🛠️', tier: 'gold', secret: true, type: 'counter', key: 'gamesBuilt', target: 1 });
+add({ id: 'secret_shutterbug', name: 'Shutterbug', desc: 'Take 10 screenshots.', icon: '📷', tier: 'gold', secret: true, type: 'counter', key: 'screenshots', target: 10 });
+add({ id: 'secret_director', name: 'Director', desc: 'Record 5 gameplay clips.', icon: '🎥', tier: 'gold', secret: true, type: 'counter', key: 'clips', target: 5 });
 add({ id: 'secret_egg', name: 'Egg Hunter', desc: 'Find 5 easter eggs.', icon: '🥚', tier: 'legendary', secret: true, type: 'eggs', target: 5 });
 
 /* ---------- Seasonal ---------- */

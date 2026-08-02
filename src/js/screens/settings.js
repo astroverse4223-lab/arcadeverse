@@ -360,7 +360,6 @@ function aboutTab() {
       `Node         ${i.node}`,
       `Platform     ${i.platform}`,
       `Save folder  ${i.userData}`,
-      `Mods folder  ${i.modsDir}`,
       `Media folder ${i.mediaDir}`,
     ].join('\n');
   }).catch(() => { info.textContent = 'Running in a browser — desktop build info unavailable.'; });

@@ -28,11 +28,6 @@ const api = {
     reveal: (file) => ipcRenderer.invoke('media:reveal', file),
     capturePage: () => ipcRenderer.invoke('capture:page'),
   },
-  mods: {
-    list: () => ipcRenderer.invoke('mods:list'),
-    open: () => ipcRenderer.invoke('mods:open'),
-    install: () => ipcRenderer.invoke('mods:install'),
-  },
 };
 
 function subscribe(channel, fn) {

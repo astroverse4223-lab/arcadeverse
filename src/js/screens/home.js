@@ -11,6 +11,7 @@ import { achievementSummary, recentUnlocks } from '../systems/achievements.js';
 import { favouriteGame } from '../systems/runs.js';
 import { sfx } from '../core/audio.js';
 import { findEgg } from '../systems/rewards.js';
+import { cloud, isSignedIn } from '../core/cloud.js';
 
 const TILES = [
   { id: 'library', label: 'Games', icon: '🕹️', tint: '#00e5ff', sub: `${GAMES.length} titles`, route: 'library' },
@@ -22,8 +23,7 @@ const TILES = [
   { id: 'leaderboards', label: 'Leaderboards', icon: '🥇', tint: '#34e5a1', route: 'leaderboards' },
   { id: 'arcade', label: 'Arcade Room', icon: '🏛️', tint: '#ff8a1e', route: 'arcade' },
   { id: 'profile', label: 'Profile', icon: '🪪', tint: '#7dfce0', route: 'profile' },
-  { id: 'mods', label: 'Mods', icon: '🧩', tint: '#9aa3b8', route: 'mods' },
-  { id: 'editor', label: 'Game Editor', icon: '🛠️', tint: '#ffd93d', route: 'editor' },
+  { id: 'account', label: 'Account', icon: '☁️', tint: '#6fe8ff', route: 'account' },
   { id: 'settings', label: 'Settings', icon: '⚙️', tint: '#8983b5', route: 'settings' },
 ];
 
@@ -198,8 +198,7 @@ function tileSub(id, { daily, achievements, fav }) {
     case 'leaderboards': return 'Global · Weekly';
     case 'arcade': return `${state.arcade.machines?.length || 0} machines`;
     case 'profile': return state.profile.name;
-    case 'mods': return `${state.mods.installed?.length || 0} installed`;
-    case 'editor': return 'Build your own';
+    case 'account': return isSignedIn() ? cloud.player.username : 'Sign in to sync';
     case 'settings': return 'Graphics · Audio · Keys';
     default: return '';
   }

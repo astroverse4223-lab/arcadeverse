@@ -15,6 +15,8 @@
  */
 
 const http = require('node:http');
+const api = require('./api.js');
+const db = require('./db.js');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
@@ -100,15 +102,20 @@ const server = http.createServer(async (req, res) => {
   const started = process.hrtime.bigint();
 
   try {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const pathname = url.pathname;
+
+    // The JSON API owns /api/*; everything else is a static file.
+    if (pathname.startsWith('/api/')) {
+      if (await api.handle(req, res, url)) return;
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
     }
 
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = url.pathname;
-
     if (pathname === '/healthz') {
-      return send(res, 200, JSON.stringify({ ok: true, uptime: process.uptime() }), {
+      return send(res, 200, JSON.stringify({ ok: true, uptime: process.uptime(), db: db.status() }), {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
       });
@@ -210,6 +217,10 @@ function notFound(res) {
   }
   return send(res, 404, 'Not found');
 }
+
+// Bring the database up before accepting traffic, but never block the static
+// site on it: the arcade must still serve if the database is down.
+db.init().catch((err) => console.error('[db] init threw', err));
 
 server.listen(PORT, HOST, () => {
   console.log(`ArcadeVerse web host listening on http://${HOST}:${PORT}`);

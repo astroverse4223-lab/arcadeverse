@@ -16,7 +16,6 @@ const IS_DEV = process.argv.includes('--dev');
 const userData = () => app.getPath('userData');
 const savePath = () => path.join(userData(), 'save.json');
 const prefsPath = () => path.join(userData(), 'window.json');
-const modsDir = () => path.join(userData(), 'mods');
 const mediaDir = () => path.join(app.getPath('pictures'), 'ArcadeVerse');
 
 /* Hardware acceleration has to be decided before `ready`, so it lives in a
@@ -73,15 +72,8 @@ function registerAppProtocol() {
     let rel = decodeURIComponent(url.pathname);
     if (rel === '/' || rel === '') rel = '/index.html';
 
-    // Mods are served from userData so user content never mixes with app code.
-    let base = ROOT;
-    if (rel.startsWith('/@mods/')) {
-      base = modsDir();
-      rel = rel.slice('/@mods'.length);
-    }
-
-    const target = path.normalize(path.join(base, rel));
-    if (!target.startsWith(path.normalize(base))) {
+    const target = path.normalize(path.join(ROOT, rel));
+    if (!target.startsWith(path.normalize(ROOT))) {
       return new Response('Forbidden', { status: 403 });
     }
     try {
@@ -289,7 +281,6 @@ function registerIPC() {
     node: process.versions.node,
     platform: process.platform,
     userData: userData(),
-    modsDir: modsDir(),
     mediaDir: mediaDir(),
     bootFlags,
     dev: IS_DEV,
@@ -312,40 +303,6 @@ function registerIPC() {
     return true;
   });
 
-  ipcMain.handle('mods:list', async () => {
-    await fsp.mkdir(modsDir(), { recursive: true });
-    const out = [];
-    for (const entry of await fsp.readdir(modsDir(), { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const manifest = path.join(modsDir(), entry.name, 'mod.json');
-      try {
-        const meta = JSON.parse(await fsp.readFile(manifest, 'utf8'));
-        out.push({ ...meta, id: meta.id || entry.name, folder: entry.name });
-      } catch {
-        out.push({ id: entry.name, folder: entry.name, name: entry.name, broken: true });
-      }
-    }
-    return out;
-  });
-
-  ipcMain.handle('mods:open', async () => {
-    await fsp.mkdir(modsDir(), { recursive: true });
-    shell.openPath(modsDir());
-    return true;
-  });
-
-  ipcMain.handle('mods:install', async () => {
-    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-      title: 'Select a mod folder',
-      properties: ['openDirectory'],
-    });
-    if (canceled || !filePaths[0]) return { ok: false };
-    const src = filePaths[0];
-    const dest = path.join(modsDir(), path.basename(src));
-    await fsp.mkdir(modsDir(), { recursive: true });
-    await fsp.cp(src, dest, { recursive: true });
-    return { ok: true, folder: path.basename(src) };
-  });
 
   ipcMain.handle('capture:page', async () => {
     if (!win) return null;
