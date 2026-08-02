@@ -8,7 +8,9 @@ import { clamp, randInt, TAU } from '../core/util.js';
 /** Semitone offsets so Music Mode plays a pentatonic scale rather than beeps. */
 const SCALE_STEPS = [0, 3, 5, 7, 10, 12];
 
-export const config = { width: 760, height: 640, music: 'chill-zen' };
+export const config = { width: 760, height: 640, music: 'chill-zen',
+  touch: { hint: 'Tap the pads in order', landscape: false },
+};
 
 const PADS = [
   { color: '#34e5a1', lit: '#a8ffdc', note: 329.63, shape: 'circle', label: '1' },

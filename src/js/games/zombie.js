@@ -7,7 +7,9 @@ import { text, circle, roundRect, bar, glowRect, pixelFigure } from '../engine/d
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist } from '../core/util.js';
 
-export const config = { width: 940, height: 640, music: 'boss-battle', pixel: true };
+export const config = { width: 940, height: 640, music: 'boss-battle', pixel: true,
+  touch: { pad: 'stick', buttons: [{ action: 'action', label: 'FIRE' }, { action: 'restart', label: 'RELOAD' }], hint: 'Stick to move, tap to aim, FIRE to shoot' },
+};
 
 const WEAPONS = [
   { id: 'pistol', name: 'Pistol', dmg: 2, rate: 0.28, mag: 12, reload: 1.1, spread: 0.03, pellets: 1, speed: 620, cost: 0 },

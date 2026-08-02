@@ -2,6 +2,13 @@
 <html lang="en" data-theme="cyberpunk">
 <head>
   <meta charset="utf-8" />
+  <!-- viewport-fit=cover so the canvas can reach under a phone notch;
+       user-scalable=no because pinch-zoom fights the game canvas. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#05030f" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' app:;" />
   <title>ArcadeVerse</title>
@@ -10,6 +17,7 @@
   <link rel="stylesheet" href="css/ui.css" />
   <link rel="stylesheet" href="css/screens.css" />
   <link rel="stylesheet" href="css/fx.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
   <!-- Animated backdrop: neon grid, particles, weather, lighting -->

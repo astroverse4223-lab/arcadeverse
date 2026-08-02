@@ -74,6 +74,7 @@ function defaults() {
       autoPause: true,
       confirmExit: true,
       clipFormat: 'video',     // video (webm) | gif
+      touchControls: 'auto',   // auto (touch devices) | always | never
       keybinds: clone(DEFAULT_KEYBINDS),
       gamepadDeadzone: 0.28,
       gamepadMap: {},

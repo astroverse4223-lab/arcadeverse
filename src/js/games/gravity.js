@@ -7,7 +7,9 @@ import { text, roundRect, glowRect, circle, bar, vGradient } from '../engine/dra
 import { bump, best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, formatTime } from '../core/util.js';
 
-export const config = { width: 940, height: 600, music: 'space-drift' };
+export const config = { width: 940, height: 600, music: 'space-drift',
+  touch: { pad: 'dpad-h', buttons: [{ action: 'action', label: 'FLIP' }], hint: 'Left/right to move, FLIP to invert gravity' },
+};
 
 /**
  * Rooms are strings: '#' wall, '^' spike, 'o' coin, 'E' exit, 'P' start,
@@ -393,7 +395,7 @@ export function create(api) {
       drawPlayer(ctx);
 
       text(ctx, `Room ${roomsDone + 1}${speedrun ? ' / 10' : ''}  ·  ${flips} flips`, api.W / 2, 24, { size: 13, color: api.colors.dim });
-      text(ctx, 'SPACE flips gravity', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
+      text(ctx, api.touch ? 'FLIP inverts gravity' : 'SPACE flips gravity', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
     },
   };
 

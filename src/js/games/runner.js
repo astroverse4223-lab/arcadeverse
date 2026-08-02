@@ -7,7 +7,9 @@ import { text, circle, roundRect, glowRect, vGradient, pixelFigure, bar } from '
 import { best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 960, height: 560, music: 'midnight-run' };
+export const config = { width: 960, height: 560, music: 'midnight-run',
+  touch: { pad: 'dpad-v', buttons: [{ action: 'action', label: 'JUMP' }, { action: 'action2', label: 'DASH' }], hint: 'JUMP to leap, down to slide' },
+};
 
 const BIOMES = [
   { name: 'Neon City', sky: ['#1a0630', '#4a1b6e'], ground: '#2a0f3d', accent: '#ff2fd0' },
@@ -310,7 +312,7 @@ export function create(api) {
         bar(ctx, 20, api.H - 22, 120, 5, 1 - dashCd / 2.2, api.colors.n3);
         text(ctx, 'DASH', 20, api.H - 34, { size: 10, align: 'left', color: api.colors.dim });
       } else {
-        text(ctx, 'DASH READY [K]', 20, api.H - 26, { size: 11, align: 'left', color: api.colors.n3 });
+        text(ctx, api.touch ? 'DASH READY' : 'DASH READY [K]', 20, api.H - 26, { size: 11, align: 'left', color: api.colors.n3 });
       }
     },
   };

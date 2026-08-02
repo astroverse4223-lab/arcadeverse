@@ -16,7 +16,23 @@ const pressedThisFrame = new Set();
 const releasedThisFrame = new Set();
 const typedThisFrame = [];       // printable characters, for typing games
 
+/**
+ * Unified pointer. Fed by Pointer Events, so a finger, a stylus and a mouse all
+ * land here identically and every "click" game works on touch unchanged.
+ */
 export const mouse = { x: 0, y: 0, dx: 0, dy: 0, down: false, justDown: false, justUp: false, wheel: 0, inside: false };
+
+/** Live touch points, keyed by pointerId — the virtual stick needs multi-touch. */
+export const touches = new Map();
+export let isTouchDevice = false;
+
+/* On-screen controls push into these; down()/pressed()/axis() read them so a
+ * game never has to know whether input came from a key, a pad or a thumb. */
+const virtualDown = new Set();
+const virtualPressed = new Set();
+const virtualReleased = new Set();
+const virtualAxis = { x: 0, y: 0 };
+let swipeStart = null;
 
 export const pad = {
   connected: false,
@@ -58,11 +74,21 @@ export function initInput() {
   window.addEventListener('keydown', onKeyDown, { capture: true });
   window.addEventListener('keyup', onKeyUp, { capture: true });
   window.addEventListener('blur', releaseAll);
-  window.addEventListener('mousemove', onMouseMove, { passive: true });
-  window.addEventListener('mousedown', onMouseDown);
-  window.addEventListener('mouseup', onMouseUp);
+  // Pointer Events cover mouse, touch and pen in one path.
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   window.addEventListener('wheel', (e) => { mouse.wheel += Math.sign(e.deltaY); }, { passive: true });
   window.addEventListener('contextmenu', (e) => {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+
+  isTouchDevice = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+  document.body.classList.toggle('touch-device', isTouchDevice);
+
+  // A double-tap zooms by default on iOS and ruins fast tapping in games.
+  document.addEventListener('dblclick', (e) => {
     if (!e.target.closest('input, textarea')) e.preventDefault();
   });
 
@@ -131,9 +157,23 @@ function releaseAll() {
   for (const code of held) releasedThisFrame.add(code);
   held.clear();
   mouse.down = false;
+  touches.clear();
+  clearVirtual();
 }
 
-function onMouseMove(e) {
+/** True when the event started on an on-screen control rather than the game. */
+function isControlTarget(target) {
+  return !!(target && target.closest && target.closest('.touch-controls'));
+}
+
+function onPointerMove(e) {
+  if (touches.has(e.pointerId)) {
+    const t = touches.get(e.pointerId);
+    t.x = e.clientX;
+    t.y = e.clientY;
+  }
+  if (isControlTarget(e.target)) return;
+
   mouse.dx += e.clientX - mouse.x;
   mouse.dy += e.clientY - mouse.y;
   mouse.x = e.clientX;
@@ -141,18 +181,50 @@ function onMouseMove(e) {
   mouse.inside = true;
 }
 
-function onMouseDown(e) {
+function onPointerDown(e) {
   unlockAudio();
-  if (e.button !== 0) return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, at: performance.now() });
+
+  // Controls handle their own presses; don't also move the game pointer.
+  if (isControlTarget(e.target)) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+  // A finger has no hover, so jump the pointer to the touch before pressing —
+  // otherwise the first tap registers wherever the pointer happened to be.
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  mouse.inside = true;
   mouse.down = true;
   mouse.justDown = true;
+  swipeStart = { x: e.clientX, y: e.clientY, at: performance.now() };
 }
 
-function onMouseUp(e) {
-  if (e.button !== 0) return;
+function onPointerUp(e) {
+  touches.delete(e.pointerId);
+  if (isControlTarget(e.target)) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+
   mouse.down = false;
   mouse.justUp = true;
+  detectSwipe(e);
+  swipeStart = null;
 }
+
+/** Turn a quick directional drag into a one-frame directional press. */
+function detectSwipe(e) {
+  if (!swipeEnabled || !swipeStart) return;
+  const dx = e.clientX - swipeStart.x;
+  const dy = e.clientY - swipeStart.y;
+  const dist = Math.hypot(dx, dy);
+  const elapsed = performance.now() - swipeStart.at;
+  if (dist < 34 || elapsed > 700) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) virtualPressed.add(dx > 0 ? 'right' : 'left');
+  else virtualPressed.add(dy > 0 ? 'down' : 'up');
+}
+
+let swipeEnabled = false;
+export function setSwipeEnabled(on) { swipeEnabled = !!on; }
 
 /* ------------------------------------------------------------------ *
  * Per-frame polling                                                   *
@@ -165,6 +237,8 @@ function update() {
 function endFrame() {
   pressedThisFrame.clear();
   releasedThisFrame.clear();
+  virtualPressed.clear();
+  virtualReleased.clear();
   typedThisFrame.length = 0;
   mouse.justDown = false;
   mouse.justUp = false;
@@ -244,25 +318,64 @@ function padPressed(action) {
 
 /** Is the action currently held? */
 export function down(action) {
+  if (virtualDown.has(action)) return true;
   for (const code of keysFor(action)) if (held.has(code)) return true;
   return padDown(action);
 }
 
 /** Did the action go down this frame? */
 export function pressed(action) {
+  if (virtualPressed.has(action)) return true;
   for (const code of keysFor(action)) if (pressedThisFrame.has(code)) return true;
   return padPressed(action);
 }
 
 export function released(action) {
+  if (virtualReleased.has(action)) return true;
   for (const code of keysFor(action)) if (releasedThisFrame.has(code)) return true;
   return false;
 }
 
+/* ---------- On-screen control input ---------- */
+
+/** Called by the touch overlay when a virtual button changes state. */
+export function setVirtualAction(action, isDown) {
+  if (!action) return;
+  if (isDown) {
+    if (!virtualDown.has(action)) virtualPressed.add(action);
+    virtualDown.add(action);
+  } else if (virtualDown.delete(action)) {
+    virtualReleased.add(action);
+  }
+}
+
+/** Analog vector from a virtual thumbstick, in -1..1. */
+export function setVirtualAxis(x, y) {
+  virtualAxis.x = clamp(x, -1, 1);
+  virtualAxis.y = clamp(y, -1, 1);
+}
+
+export function clearVirtual() {
+  virtualDown.clear();
+  virtualPressed.clear();
+  virtualReleased.clear();
+  virtualAxis.x = 0;
+  virtualAxis.y = 0;
+}
+
 export const keyDown = (code) => held.has(code);
 export const keyPressed = (code) => pressedThisFrame.has(code);
-export const anyPressed = () => pressedThisFrame.size > 0 || mouse.justDown || pad.buttons.some((b, i) => b && !pad.prevButtons[i]);
+export const anyPressed = () => pressedThisFrame.size > 0 || virtualPressed.size > 0 || mouse.justDown
+  || pad.buttons.some((b, i) => b && !pad.prevButtons[i]);
 export const takeTyped = () => typedThisFrame.slice();
+
+/**
+ * Inject typed characters from a source that is not the physical keyboard —
+ * the on-screen keyboard proxy used by the typing and maths games on touch.
+ */
+export function pushTyped(text) {
+  for (const ch of text) typedThisFrame.push(ch);
+}
 
 /** Analog axis pair with keyboard fallback — returns a normalised vector. */
 export function axis() {
@@ -271,6 +384,11 @@ export function axis() {
   if (pad.connected) {
     if (Math.abs(pad.axes[0]) > 0) x = pad.axes[0];
     if (Math.abs(pad.axes[1]) > 0) y = pad.axes[1];
+  }
+  // A thumbstick outranks the digital fallbacks it also sets.
+  if (virtualAxis.x !== 0 || virtualAxis.y !== 0) {
+    x = virtualAxis.x;
+    y = virtualAxis.y;
   }
   const len = Math.hypot(x, y);
   if (len > 1) { x /= len; y /= len; }

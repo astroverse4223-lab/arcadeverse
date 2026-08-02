@@ -134,8 +134,10 @@ function heatmap() {
     }
   }
 
+  // 26 weeks never fits a phone; let the grid scroll inside its own box
+  // rather than pushing the page sideways.
   return el('div.panel.panel-pad', null, [
-    grid,
+    el('div.heatmap-scroll', null, [grid]),
     el('div.row.mt-sm', null, [
       el('span.dim', { style: { fontSize: '.74rem' }, text: 'Less' }),
       ...[0, 1, 2, 3, 4].map((l) => el('div.heat-cell', { dataset: { l: String(l) }, style: { width: '12px', height: '12px' } })),

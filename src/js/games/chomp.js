@@ -7,7 +7,9 @@ import { text, circle, roundRect, ring } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, shuffle, TAU, currentSeason } from '../core/util.js';
 
-export const config = { width: 900, height: 660, music: 'arcade-fever' };
+export const config = { width: 900, height: 660, music: 'arcade-fever',
+  touch: { pad: 'dpad', swipe: true, hint: 'Swipe or use the pad to turn' },
+};
 
 const CLASSIC = [
   '###########################',

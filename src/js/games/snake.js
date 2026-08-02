@@ -8,7 +8,9 @@ import { getItem } from '../data/items.js';
 import { bump, best } from '../systems/achievements.js';
 import { clamp, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 960, height: 640, music: 'arcade-fever' };
+export const config = { width: 960, height: 640, music: 'arcade-fever',
+  touch: { pad: 'dpad', swipe: true, buttons: [{ action: 'action', label: 'BOOST' }], hint: 'Swipe or use the pad to steer' },
+};
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 

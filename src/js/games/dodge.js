@@ -4,7 +4,9 @@ import { text, circle, ring, bar } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist, formatTime } from '../core/util.js';
 
-export const config = { width: 820, height: 660, music: 'boss-battle' };
+export const config = { width: 820, height: 660, music: 'boss-battle',
+  touch: { pad: 'stick', buttons: [{ action: 'action2', label: 'FOCUS' }], hint: 'Stick to move, FOCUS to slow down' },
+};
 
 const PATTERNS = [
   'ring', 'spiral', 'aimed', 'wall', 'rain', 'cross', 'spinner', 'homing',
@@ -274,7 +276,7 @@ export function create(api) {
       }
 
       text(ctx, formatTime(timeSurvived, true), api.W / 2, 32, { size: 28, color: '#fff', blur: 14 });
-      text(ctx, 'Shift / K to focus (smaller, slower)', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
+      text(ctx, api.touch ? 'FOCUS shrinks your hitbox' : 'Shift / K to focus (smaller, slower)', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
       if (shieldTimer > 0) bar(ctx, api.W / 2 - 60, api.H - 34, 120, 4, shieldTimer / 12, '#7dff9e');
     },
   };

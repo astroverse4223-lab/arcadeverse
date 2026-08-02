@@ -4,7 +4,9 @@ import { text, roundRect, bar, circle } from '../engine/draw.js';
 import { best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, shuffle } from '../core/util.js';
 
-export const config = { width: 860, height: 600, music: 'arcade-fever' };
+export const config = { width: 860, height: 600, music: 'arcade-fever',
+  touch: { keyboard: true, hint: 'Tap an answer, or type it' },
+};
 
 export function create(api) {
   const blitz = api.mode === 'blitz';
@@ -198,7 +200,7 @@ export function create(api) {
         text(ctx, String(r.o), r.x + r.w / 2, r.y + r.h / 2 - (hovered ? 4 : 0), { size: 28, color: '#fff' });
       }
 
-      text(ctx, 'Type the answer and press Enter, or click a choice', api.W / 2, api.H - 44, { size: 12, color: api.colors.dim });
+      text(ctx, api.touch ? 'Tap an answer below' : 'Type the answer and press Enter, or click a choice', api.W / 2, api.H - 44, { size: 12, color: api.colors.dim });
       text(ctx, `Level ${level}  ·  Solved ${solved}  ·  Streak ${streak}`, api.W / 2, api.H - 22, { size: 12, color: api.colors.n3 });
     },
   };

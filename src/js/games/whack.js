@@ -4,7 +4,9 @@ import { text, circle, roundRect, bar, ring } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 860, height: 620, music: 'arcade-fever' };
+export const config = { width: 860, height: 620, music: 'arcade-fever',
+  touch: { hint: 'Tap the moles' },
+};
 
 const MOLE_TYPES = [
   { id: 'normal', glyph: '🐹', score: 100, life: 1.4, weight: 60 },

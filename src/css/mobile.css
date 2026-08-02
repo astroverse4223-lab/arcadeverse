@@ -1,0 +1,389 @@
+/* ArcadeVerse — touch controls and responsive layout.
+   Loaded last so it can override the desktop-first rules above it. */
+
+/* ------------------------------------------------------------------ *
+ * Touch controls                                                      *
+ * ------------------------------------------------------------------ */
+
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;      /* only the controls themselves take input */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-controls > * { pointer-events: auto; }
+
+/* --- d-pad --- */
+
+.tc-dpad {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 156px;
+  height: 156px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  touch-action: none;
+}
+.tc-dpad.tc-dpad-h { height: 62px; width: 156px; grid-template-rows: 1fr; }
+.tc-dpad.tc-dpad-v { width: 62px; height: 156px; grid-template-columns: 1fr; }
+
+.tc-key {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(12, 10, 30, .55);
+  border: 1px solid color-mix(in srgb, var(--neon-1) 40%, transparent);
+  color: var(--neon-1);
+  font-size: 1.1rem;
+  backdrop-filter: blur(6px);
+  transition: background 90ms, transform 90ms, box-shadow 90ms;
+  touch-action: none;
+}
+.tc-key.active {
+  background: color-mix(in srgb, var(--neon-1) 45%, transparent);
+  color: #fff;
+  transform: scale(.94);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--neon-1) 55%, transparent);
+}
+
+.tc-dpad .tc-up { grid-area: 1 / 2; }
+.tc-dpad .tc-left { grid-area: 2 / 1; }
+.tc-dpad .tc-right { grid-area: 2 / 3; }
+.tc-dpad .tc-down { grid-area: 3 / 2; }
+.tc-dpad-h .tc-left { grid-area: 1 / 1; }
+.tc-dpad-h .tc-right { grid-area: 1 / 3; }
+.tc-dpad-v .tc-up { grid-area: 1 / 1; }
+.tc-dpad-v .tc-down { grid-area: 3 / 1; }
+
+/* --- thumbstick --- */
+
+.tc-stick {
+  position: absolute;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(12, 10, 30, .6), rgba(12, 10, 30, .3));
+  border: 1px solid color-mix(in srgb, var(--neon-1) 35%, transparent);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  backdrop-filter: blur(6px);
+}
+.tc-knob {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--neon-1) 55%, #0b0820);
+  border: 2px solid var(--neon-1);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--neon-1) 50%, transparent);
+  transition: transform 60ms linear;
+  pointer-events: none;
+}
+
+/* --- action buttons --- */
+
+.tc-buttons {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: 12px;
+  max-width: 220px;
+}
+.tc-btn {
+  min-width: 68px;
+  height: 68px;
+  padding: 0 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 10, 30, .55);
+  border: 2px solid color-mix(in srgb, var(--neon-2) 55%, transparent);
+  color: var(--neon-2);
+  font-weight: 800;
+  font-size: .92rem;
+  letter-spacing: .04em;
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  transition: background 90ms, transform 90ms, box-shadow 90ms;
+}
+.tc-btn.active {
+  background: color-mix(in srgb, var(--neon-2) 50%, transparent);
+  color: #fff;
+  transform: scale(.92);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--neon-2) 55%, transparent);
+}
+
+/* --- soft-keyboard proxy --- */
+
+.tc-keyboard {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+/* Focusable but invisible: an off-screen input still opens the soft keyboard,
+   while display:none or visibility:hidden would not. */
+.tc-field {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+.tc-btn.tc-kb { font-size: 1.5rem; }
+
+.tc-hint {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, .55);
+  color: var(--text-1);
+  font-size: .74rem;
+  white-space: nowrap;
+  animation: tc-fade 5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes tc-fade {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Landscape nudge for wide games on a portrait phone.
+   Deliberately a small banner with pointer-events disabled on the body of it,
+   so it can never intercept a touch meant for the game or its controls. */
+.rotate-hint {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 14px;
+  border-radius: 99px;
+  background: rgba(5, 3, 15, .88);
+  border: 1px solid color-mix(in srgb, var(--neon-1) 40%, transparent);
+  font-size: .78rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rotate-hint .glyph { animation: rotate-nudge 2.4s ease-in-out infinite; }
+.rotate-hint .rotate-dismiss {
+  pointer-events: auto;         /* the only interactive part */
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .1);
+  color: var(--text-1);
+  cursor: pointer;
+}
+@keyframes rotate-nudge {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+}
+
+/* ------------------------------------------------------------------ *
+ * Responsive shell                                                    *
+ * ------------------------------------------------------------------ */
+
+/* Stop the page itself from panning/zooming; games own the gestures. */
+body.touch-device {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+body.touch-device .gh-stage,
+body.touch-device #game-canvas { touch-action: none; }
+
+/* Respect notches everywhere. */
+#titlebar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+
+/* ---------- Tablets and small laptops ---------- */
+
+@media (max-width: 1024px) {
+  .screen-head { padding: 14px 22px 10px; }
+  .screen-scroll { padding: 8px 22px 40px; }
+  .library-toolbar { padding: 0 22px 12px; }
+  .home { padding: 10px 22px 14px; }
+  .editor-wrap { grid-template-columns: 200px 1fr 200px; }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 720px) {
+  html, body { font-size: 15px; }
+
+  /* The clock and FPS readout are noise on a phone. */
+  #titlebar { height: 30px; font-size: .68rem; }
+  #tb-clock { display: none; }
+  :root { --titlebar-h: 30px; }
+
+  .screen-head {
+    padding: 10px 14px 8px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .screen-head .back { width: 36px; height: 36px; }
+  .screen-head h1 { font-size: 1.25rem; }
+  .screen-head .sub { display: none; }
+  .screen-head .head-actions { width: 100%; margin-left: 0; order: 3; }
+  .screen-scroll { padding: 6px 14px 90px; }
+
+  /* Home */
+  .home { padding: 8px 14px 10px; gap: 10px; }
+  .home-top { gap: 10px; }
+  .player-card { padding: 8px 14px 8px 8px; flex: 1; min-width: 0; }
+  .player-card .xp { display: none; }
+  .player-card .who { min-width: 0; }
+  .home-body { grid-template-columns: 1fr; }
+  .home-side { display: none; }
+  .hero { padding: 18px 16px; }
+  .wordmark { font-size: 2rem; letter-spacing: .06em; }
+  .hero .tagline { font-size: .88rem; }
+  .hero .hero-actions { gap: 8px; }
+  .btn.huge { padding: 12px 20px; font-size: .92rem; }
+  .nav-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .nav-tile { min-height: 88px; padding: 14px; }
+  .nav-tile .ico { font-size: 1.5rem; }
+  .nav-tile .lbl { font-size: .82rem; }
+  .nav-tile .sub { font-size: .68rem; }
+  .ticker { font-size: .68rem; }
+
+  /* Library */
+  .library-toolbar { padding: 0 14px 10px; gap: 8px; }
+  .library-toolbar .search { max-width: none; width: 100%; }
+  .game-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .game-info { padding: 9px 10px 11px; }
+  .game-info .nm { font-size: .84rem; }
+  .game-info .meta { font-size: .66rem; }
+
+  /* Cards and grids */
+  .ach-grid { grid-template-columns: 1fr; }
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+  .arcade-room { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .panel-pad { padding: 16px; }
+
+  /* Settings rows stack so the control never squashes the label */
+  .setting-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .setting-row .control { min-width: 0; justify-content: flex-start; }
+  .setting-row .control input[type="range"] { flex: 1; }
+
+  .keybind-row { flex-wrap: wrap; }
+
+  /* Modals become sheets */
+  .modal-backdrop { padding: 0; align-items: flex-end; }
+  .modal {
+    width: 100%;
+    max-width: none;
+    max-height: 88vh;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal .modal-actions { flex-direction: column-reverse; }
+  .modal .modal-actions .btn { width: 100%; }
+
+  /* Game host */
+  .gh-bar { padding: 6px 10px; gap: 8px; flex-wrap: wrap; }
+  .gh-bar .gh-title { font-size: .74rem; }
+  .gh-stats { gap: 10px; font-size: .72rem; width: 100%; order: 5; margin-left: 0; }
+  .gh-stat .k { font-size: .6rem; }
+  .gh-stage { padding: 6px; }
+  .cabinet { padding: 5px; border-radius: 10px; }
+  .cabinet::before { display: none; }
+  .gh-overlay .panel { padding: 18px 16px; }
+  .gh-overlay h2 { font-size: 1.35rem; }
+  .gh-overlay .big-score { font-size: 2.2rem; }
+  .gh-overlay .modes { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-btn { padding: 10px; }
+  .mode-btn b { font-size: .84rem; }
+  .mode-btn small { font-size: .68rem; }
+
+  /* Editor stacks vertically */
+  .editor-wrap { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow-y: auto; gap: 10px; }
+  .editor-palette, .editor-props { max-height: 200px; }
+  .editor-canvas-wrap { overflow: hidden; }
+
+  /* Leaderboard table drops the least useful column */
+  .lb-table th:nth-child(3), .lb-table td:nth-child(3) { display: none; }
+
+  /* Toasts move to the top on phones: the bottom corners belong to the
+     on-screen controls, and a notification must never cover a button. */
+  #toasts {
+    right: 10px;
+    left: 10px;
+    bottom: auto;
+    top: calc(var(--titlebar-h) + 46px);
+    align-items: stretch;
+  }
+  .toast { min-width: 0; max-width: none; }
+  .toast.out { animation: toast-out-up 320ms var(--ease-in-out) both; }
+  @keyframes toast-out-up { to { opacity: 0; transform: translateY(-20px) scale(.96); } }
+}
+
+/* ---------- Very small phones ---------- */
+
+@media (max-width: 400px) {
+  .nav-grid { grid-template-columns: 1fr 1fr; }
+  .game-grid { grid-template-columns: 1fr; }
+  .shop-grid { grid-template-columns: 1fr 1fr; }
+  .arcade-room { grid-template-columns: repeat(2, 1fr); }
+  .gh-overlay .modes { grid-template-columns: 1fr; }
+  .wordmark { font-size: 1.7rem; }
+}
+
+/* ---------- Landscape phones: reclaim vertical space ---------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  #titlebar { display: none; }
+  :root { --titlebar-h: 0px; }
+  /* Landscape has no vertical room to spare; keep toasts narrow and central. */
+  #toasts { top: 46px; left: auto; right: auto; left: 50%; transform: translateX(-50%); max-width: 340px; }
+  .screen-head { padding: 6px 14px 4px; }
+  .screen-head h1 { font-size: 1.1rem; }
+  .gh-bar { padding: 4px 10px; }
+  .gh-stage { padding: 2px; }
+  .cabinet { padding: 3px; }
+  .ticker { display: none; }
+  .home-top { display: none; }
+  .tc-dpad { width: 132px; height: 132px; }
+  .tc-stick { width: 112px; height: 112px; }
+  .tc-btn { min-width: 58px; height: 58px; }
+}
+
+/* ---------- Pointer-less devices get bigger hit targets ---------- */
+
+@media (hover: none) and (pointer: coarse) {
+  /* WCAG-ish minimum: nothing tappable smaller than ~34px. */
+  .btn { padding: 13px 22px; min-height: 42px; }
+  .btn.small { padding: 10px 16px; min-height: 38px; }
+  .btn.tiny { padding: 8px 12px; min-height: 34px; font-size: .8rem; }
+  .tab { padding: 10px 18px; min-height: 38px; }
+  .toggle { width: 58px; height: 34px; }
+  .toggle::after { width: 26px; height: 26px; }
+  .toggle[aria-checked="true"]::after { transform: translateX(24px); }
+  .key-cap { padding: 10px 14px; }
+  .game-card .fav { width: 38px; height: 38px; }
+  input[type="range"] { height: 34px; }
+  input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8.5px; }
+  /* Hover lifts are meaningless without a cursor and cause sticky states. */
+  .card.interactive:hover, .nav-tile:hover, .game-card:hover { transform: none; }
+}

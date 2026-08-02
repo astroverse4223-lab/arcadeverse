@@ -18,6 +18,7 @@ import { GAME_MAP, modeName } from '../data/games.js';
 import { startRun, finishRun } from '../systems/runs.js';
 import { screenshot, toggleClip, updateIndicator, isRecording } from './recorder.js';
 import { getBoard } from '../systems/leaderboard.js';
+import { TouchControls } from './touch.js';
 
 const DEFAULT_SIZE = { width: 960, height: 600 };
 
@@ -171,8 +172,57 @@ export class GameHost {
    * Overlays                                                          *
    * ---------------------------------------------------------------- */
 
+  /**
+   * Mount the game's declared touch scheme over the stage. Games without a
+   * `touch` config are pointer-driven already and need no overlay.
+   */
+  mountTouchControls() {
+    this.touch?.destroy();
+    this.touch = null;
+    const scheme = this.module?.config?.touch;
+    if (!scheme) return;
+    if (!TouchControls.shouldShow(scheme)) {
+      // Still enable flick gestures for mouse users who prefer dragging.
+      this.touch = new TouchControls(this.stage, { swipe: scheme.swipe });
+      return;
+    }
+    this.touch = new TouchControls(this.stage, scheme);
+
+    // Wide games are unplayable in portrait on a phone; nudge, don't block.
+    if (scheme.landscape !== false && this.config.width > this.config.height) {
+      this.checkOrientation();
+      window.addEventListener('orientationchange', this.boundOrient = () => setTimeout(() => this.checkOrientation(), 250));
+      window.addEventListener('resize', this.boundOrient);
+    }
+  }
+
+  checkOrientation() {
+    if (!this.stage) return;
+    const portrait = window.innerHeight > window.innerWidth;
+    const smallScreen = Math.min(window.innerWidth, window.innerHeight) < 560;
+    const show = portrait && smallScreen && !this.dismissedRotate;
+    if (show && !this.rotateHint) {
+      // A banner, not a curtain: it must never sit between a thumb and the
+      // on-screen controls.
+      this.rotateHint = el('div.rotate-hint', null, [
+        el('span.glyph', { text: '📱' }),
+        el('span', { text: 'Rotate for a bigger view' }),
+        el('button.rotate-dismiss', {
+          'aria-label': 'Dismiss',
+          onclick: () => { this.rotateHint?.remove(); this.rotateHint = null; this.dismissedRotate = true; },
+        }, ['✕']),
+      ]);
+      this.stage.appendChild(this.rotateHint);
+    } else if (!show && this.rotateHint) {
+      this.rotateHint.remove();
+      this.rotateHint = null;
+    }
+  }
+
   setOverlay(content) {
     clear(this.overlayHost);
+    // Controls must not sit on top of a ready/pause/result overlay.
+    if (this.touch?.root) this.touch.root.style.display = content ? 'none' : '';
     if (!content) return;
     this.overlayHost.appendChild(el('div.gh-overlay', null, [content]));
   }
@@ -283,6 +333,8 @@ export class GameHost {
     this.resize();
     this.game.init?.();
 
+    this.mountTouchControls();
+
     const track = this.config.music || state.equipped.music || 'neon-drive';
     playMusic(track, { intensity: 0.9 });
 
@@ -329,7 +381,15 @@ export class GameHost {
     this.unsubTick = null;
     this.game?.destroy?.();
     this.game = null;
+    this.touch?.destroy();
+    this.touch = null;
+    this.rotateHint?.remove();
+    this.rotateHint = null;
     this.observer?.disconnect();
+    if (this.boundOrient) {
+      window.removeEventListener('orientationchange', this.boundOrient);
+      window.removeEventListener('resize', this.boundOrient);
+    }
     window.removeEventListener('resize', this.boundResize);
     document.body.classList.remove('pixel-mode');
     stopMusic();
@@ -495,6 +555,8 @@ export class GameHost {
       assist: state.settings.difficultyAssist || 0,
       particles: this.particles,
       theme: document.documentElement.dataset.theme,
+      /** True when on-screen controls are showing, so games can adapt hints. */
+      get touch() { return !!host.touch?.root; },
 
       get elapsed() { return host.elapsed; },
       get score() { return host.score; },

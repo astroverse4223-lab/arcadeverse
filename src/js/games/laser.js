@@ -4,7 +4,9 @@ import { text, circle, line, ring, bar } from '../engine/draw.js';
 import { best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist, formatTime } from '../core/util.js';
 
-export const config = { width: 860, height: 660, music: 'midnight-run' };
+export const config = { width: 860, height: 660, music: 'midnight-run',
+  touch: { pad: 'stick', hint: 'Drag the stick to thrust' },
+};
 
 export function create(api) {
   const gridMode = api.mode === 'grid';
@@ -224,7 +226,7 @@ export function create(api) {
 
       text(ctx, formatTime(timeSurvived, true), api.W / 2, 34, { size: 28, color: '#fff', blur: 14 });
       text(ctx, `${grazes} grazes  ·  ${api.combo}× combo`, api.W / 2, 62, { size: 12, color: api.colors.n3 });
-      text(ctx, 'Thrust with WASD — you keep your momentum', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
+      text(ctx, api.touch ? 'Drag the stick — you keep your momentum' : 'Thrust with WASD — you keep your momentum', api.W / 2, api.H - 16, { size: 11, color: api.colors.dim });
     },
   };
 }

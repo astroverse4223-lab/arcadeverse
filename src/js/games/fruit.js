@@ -4,7 +4,9 @@ import { text, circle, poly } from '../engine/draw.js';
 import { best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 640, music: 'arcade-fever' };
+export const config = { width: 900, height: 640, music: 'arcade-fever',
+  touch: { hint: 'Drag across the fruit to slice' },
+};
 
 const FRUITS = [
   { glyph: '🍉', color: '#ff5b6e', score: 100, r: 34 },
@@ -243,7 +245,7 @@ export function create(api) {
       }
 
       text(ctx, zen ? 'ZEN — no bombs' : frenzy ? 'FRENZY' : 'CLASSIC', api.W / 2, 24, { size: 12, color: api.colors.dim });
-      text(ctx, 'Hold the mouse and swipe', api.W / 2, api.H - 18, { size: 11, color: api.colors.dim });
+      text(ctx, api.touch ? 'Drag your finger across the fruit' : 'Hold the mouse and swipe', api.W / 2, api.H - 18, { size: 11, color: api.colors.dim });
     },
   };
 }

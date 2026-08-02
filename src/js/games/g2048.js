@@ -4,7 +4,9 @@ import { text, roundRect, glowRect } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, randInt, mulberry32, hashString, dayKey, chance } from '../core/util.js';
 
-export const config = { width: 760, height: 700, music: 'chill-zen' };
+export const config = { width: 760, height: 700, music: 'chill-zen',
+  touch: { swipe: true, hint: 'Swipe to slide the board', landscape: false },
+};
 
 const TILE_COLORS = {
   2: ['#3d3a52', '#e8e4f5'], 4: ['#4a4468', '#e8e4f5'], 8: ['#7a5cc4', '#fff'],
@@ -225,7 +227,7 @@ export function create(api) {
 
       text(ctx, insane ? '5×5 INSANE' : timed ? 'TIMED' : daily ? 'DAILY SEED' : 'CLASSIC',
         api.W / 2, 28, { size: 13, color: api.colors.dim });
-      text(ctx, 'Arrows / WASD to slide', api.W / 2, api.H - 20, { size: 12, color: api.colors.dim });
+      text(ctx, api.touch ? 'Swipe to slide' : 'Arrows / WASD to slide', api.W / 2, api.H - 20, { size: 12, color: api.colors.dim });
     },
   };
 }

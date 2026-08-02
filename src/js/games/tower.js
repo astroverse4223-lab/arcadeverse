@@ -7,7 +7,9 @@ import { text, circle, roundRect, ring, bar, line, glowRect } from '../engine/dr
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist } from '../core/util.js';
 
-export const config = { width: 960, height: 640, music: 'retro-quest' };
+export const config = { width: 960, height: 640, music: 'retro-quest',
+  touch: { buttons: [{ action: 'action', label: 'WAVE' }], hint: 'Tap to place, tap a tower to upgrade' },
+};
 
 const TOWERS = [
   { id: 'gun', name: 'Gun', cost: 60, range: 110, rate: 0.55, dmg: 4, color: '#4dd2ff', proj: 340 },
@@ -439,7 +441,7 @@ export function create(api) {
       text(ctx, `♥ ${lives}   Wave ${wave}`, api.W - 16, 36, { size: 12, align: 'right', color: api.colors.text });
 
       if (!waveActive && !ended) {
-        text(ctx, 'PRESS SPACE TO START THE WAVE', api.W / 2, api.H - 20, { size: 14, color: api.colors.n3, blur: 12 });
+        text(ctx, api.touch ? 'TAP WAVE TO START' : 'PRESS SPACE TO START THE WAVE', api.W / 2, api.H - 20, { size: 14, color: api.colors.n3, blur: 12 });
       }
       if (selectedTower) {
         text(ctx, `Click again to upgrade ($${Math.round(selectedTower.cost * 0.8 * selectedTower.level)}) — Lv ${selectedTower.level}`,

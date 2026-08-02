@@ -4,7 +4,9 @@ import { text, circle, roundRect, glowRect, bar, line } from '../engine/draw.js'
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist, rectsOverlap } from '../core/util.js';
 
-export const config = { width: 940, height: 640, music: 'boss-battle' };
+export const config = { width: 940, height: 640, music: 'boss-battle',
+  touch: { pad: 'stick', buttons: [{ action: 'action', label: 'FIRE' }, { action: 'action2', label: 'BUY' }], hint: 'Stick to drive, tap to aim, FIRE to shoot' },
+};
 
 const ENEMY_KINDS = [
   { id: 'light', hp: 2, speed: 95, fire: 1.8, color: '#a8d94a', score: 200, shell: 260 },
@@ -353,7 +355,7 @@ export function create(api) {
       bar(ctx, 16, api.H - 24, 180, 8, player.hp / player.maxHp, player.hp / player.maxHp > 0.35 ? api.colors.ok : api.colors.danger);
       text(ctx, 'HULL', 16, api.H - 34, { size: 10, align: 'left', color: api.colors.dim });
       if (campaign) {
-        text(ctx, `SCRAP ${scrap}  ·  [K] buy upgrade`, api.W - 16, api.H - 24, { size: 12, align: 'right', color: api.colors.gold });
+        text(ctx, `SCRAP ${scrap}  ·  ${api.touch ? 'BUY' : '[K]'} buy upgrade`, api.W - 16, api.H - 24, { size: 12, align: 'right', color: api.colors.gold });
         text(ctx, UPGRADES.map((u) => `${u.name} ${up[u.id]}`).join('   '), api.W - 16, api.H - 42, {
           size: 10, align: 'right', color: api.colors.dim,
         });

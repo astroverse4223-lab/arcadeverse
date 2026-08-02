@@ -7,7 +7,9 @@ import { text, circle, roundRect, vGradient, glowRect } from '../engine/draw.js'
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 660, music: 'retro-quest' };
+export const config = { width: 900, height: 660, music: 'retro-quest',
+  touch: { pad: 'dpad', swipe: true, hint: 'Swipe or use the pad to hop' },
+};
 
 const CARS = ['🚗', '🚙', '🚚', '🚕', '🏎️', '🚛'];
 

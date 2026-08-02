@@ -7,7 +7,9 @@ import { text, circle, roundRect, ring, glowRect } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, shuffle, TAU, formatTime } from '../core/util.js';
 
-export const config = { width: 940, height: 640, music: 'midnight-run' };
+export const config = { width: 940, height: 640, music: 'midnight-run',
+  touch: { pad: 'dpad', swipe: true, buttons: [{ action: 'action', label: 'PING' }], hint: 'Swipe or use the pad to move' },
+};
 
 const DIFF = {
   easy: { size: 13, fog: 0, monsters: 0, keys: 0, moving: 0, time: 0, treasure: 3 },
@@ -407,7 +409,7 @@ export function create(api) {
       }
 
       if (pingTimer <= 0) {
-        text(ctx, 'SPACE — map ping', 14, api.H - 14, { size: 11, align: 'left', color: api.colors.dim });
+        text(ctx, api.touch ? 'PING reveals the maze' : 'SPACE — map ping', 14, api.H - 14, { size: 11, align: 'left', color: api.colors.dim });
       }
     },
   };

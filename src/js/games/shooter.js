@@ -8,7 +8,9 @@ import { getItem } from '../data/items.js';
 import { bump, best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist } from '../core/util.js';
 
-export const config = { width: 820, height: 660, music: 'midnight-run' };
+export const config = { width: 820, height: 660, music: 'midnight-run',
+  touch: { pad: 'stick', buttons: [{ action: 'action', label: 'FIRE' }, { action: 'action2', label: 'MSL' }], hint: 'Stick to fly, FIRE to shoot' },
+};
 
 /** Enemy archetypes — combined with tints and modifiers this yields a very
  *  large roster without hand-authoring hundreds of near-identical entries. */
@@ -535,7 +537,7 @@ export function create(api) {
       const acc = shots ? Math.round((hits / shots) * 100) : 100;
       text(ctx, `ACC ${acc}%`, api.W - 14, 22, { size: 13, align: 'right', color: api.colors.dim });
       if (up.missiles) {
-        text(ctx, missileCd > 0 ? 'MISSILES…' : 'MISSILES [K]', api.W / 2, api.H - 14, {
+        text(ctx, missileCd > 0 ? 'MISSILES…' : (api.touch ? 'MISSILES — MSL' : 'MISSILES [K]'), api.W / 2, api.H - 14, {
           size: 11, color: missileCd > 0 ? api.colors.dim : api.colors.n3,
         });
       }

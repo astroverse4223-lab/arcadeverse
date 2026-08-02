@@ -6,7 +6,9 @@
 import { text, roundRect, circle, bar, glowRect } from '../engine/draw.js';
 import { clamp, rand, randInt, shuffle, pick, TAU } from '../core/util.js';
 
-export const config = { width: 820, height: 600, music: 'arcade-fever' };
+export const config = { width: 820, height: 600, music: 'arcade-fever',
+  touch: { hint: 'Tap the matching colour', landscape: false },
+};
 
 const SWATCHES = [
   { name: 'RED', color: '#ff4d5e', shape: 'circle' },

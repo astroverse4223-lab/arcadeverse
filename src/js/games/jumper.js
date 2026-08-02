@@ -6,7 +6,9 @@
 import { text, circle, roundRect, glowRect, vGradient, bar } from '../engine/draw.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 620, height: 720, music: 'space-drift' };
+export const config = { width: 620, height: 720, music: 'space-drift',
+  touch: { pad: 'dpad-h', buttons: [{ action: 'action', label: 'SHOOT' }], hint: 'Left and right to steer' },
+};
 
 const BIOMES = [
   { name: 'Meadow', sky: ['#1e3a5f', '#7fb2d9'], plat: '#7dff9e', hazard: '#ff5b6e' },

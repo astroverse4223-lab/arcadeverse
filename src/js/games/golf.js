@@ -7,7 +7,9 @@ import { text, circle, roundRect, ring, line, glowRect } from '../engine/draw.js
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, mulberry32, hashString, TAU, dist } from '../core/util.js';
 
-export const config = { width: 940, height: 620, music: 'chill-zen', lowerIsBetter: true };
+export const config = { width: 940, height: 620, music: 'chill-zen', lowerIsBetter: true,
+  touch: { hint: 'Drag back from the ball to aim' },
+};
 
 /** Nine designed holes per set; each is a list of typed shapes. */
 function designedHole(index, W, H) {

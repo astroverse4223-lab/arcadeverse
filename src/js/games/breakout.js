@@ -7,7 +7,9 @@ import { text, circle, roundRect, glowRect, bar, line } from '../engine/draw.js'
 import { bump, best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 660, music: 'neon-drive' };
+export const config = { width: 900, height: 660, music: 'neon-drive',
+  touch: { tap: 'action', hint: 'Drag to move, tap to launch' },
+};
 
 const POWERS = [
   { id: 'wide', icon: '↔', color: '#4dd2ff', desc: 'Wide paddle' },
@@ -380,7 +382,7 @@ export function create(api) {
       }
 
       if (balls.some((b) => b.stuck)) {
-        text(ctx, 'SPACE / CLICK TO LAUNCH', api.W / 2, api.H - 88, { size: 14, color: api.colors.dim });
+        text(ctx, api.touch ? 'TAP TO LAUNCH' : 'SPACE / CLICK TO LAUNCH', api.W / 2, api.H - 88, { size: 14, color: api.colors.dim });
       }
     },
   };

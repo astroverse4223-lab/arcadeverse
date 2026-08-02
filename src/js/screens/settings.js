@@ -321,6 +321,11 @@ function gameplayTab(set) {
   const panel = el('div.panel.panel-pad');
 
   panel.append(
+    selectRow('On-screen controls', 'Touch pads and buttons over the game', [
+      { value: 'auto', label: 'Automatic (touch devices)' },
+      { value: 'always', label: 'Always show' },
+      { value: 'never', label: 'Never show' },
+    ], () => s.touchControls, (v) => set('touchControls', v)),
     toggleRow('Auto-pause on focus loss', 'Pause the game when the window goes to the background', () => s.autoPause, (v) => set('autoPause', v)),
     toggleRow('Confirm before quitting a run', 'Ask before leaving a game in progress', () => s.confirmExit, (v) => set('confirmExit', v)),
     selectRow('Clip format', 'What the record key produces', [

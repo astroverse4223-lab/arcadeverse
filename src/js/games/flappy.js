@@ -8,7 +8,9 @@ import { getItem } from '../data/items.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 620, music: 'retro-quest' };
+export const config = { width: 900, height: 620, music: 'retro-quest',
+  touch: { tap: 'action', hint: 'Tap anywhere to flap', landscape: false },
+};
 
 const WORLDS = {
   day: { sky: ['#2b6cb0', '#90cdf4'], ground: '#2f855a', pipe: '#38a169', accent: '#f6e05e', particles: '#ffffff', gravity: 1750, lift: -520 },
@@ -223,7 +225,7 @@ export function create(api) {
       ctx.restore();
 
       if (!started) {
-        text(ctx, 'TAP / SPACE TO FLY', api.W / 2, api.H * 0.3, { size: 24, color: '#fff', blur: 18 });
+        text(ctx, api.touch ? 'TAP TO FLY' : 'TAP / SPACE TO FLY', api.W / 2, api.H * 0.3, { size: 24, color: '#fff', blur: 18 });
         text(ctx, WORLDS[api.mode] ? api.mode.toUpperCase() : 'DAY', api.W / 2, api.H * 0.3 + 32, { size: 13, color: world.accent });
       }
 

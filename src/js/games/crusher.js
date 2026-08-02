@@ -7,7 +7,9 @@
 import { text, circle, roundRect, glowRect, bar, line } from '../engine/draw.js';
 import { clamp, rand, randInt, chance, pick, mulberry32, hashString, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 680, music: 'neon-drive' };
+export const config = { width: 900, height: 680, music: 'neon-drive',
+  touch: { buttons: [{ action: 'action', label: 'LAUNCH' }], hint: 'Drag to move the paddle' },
+};
 
 const TOTAL_LEVELS = 100;
 
@@ -310,11 +312,11 @@ export function create(api) {
           size: 13, align: 'left', color: ready ? api.colors.n3 : api.colors.dim,
         });
         bar(ctx, 16, api.H - 10, 160, 4, ready ? 1 : 1 - abilityCd / ability.cd, ready ? api.colors.n3 : api.colors.dim);
-        text(ctx, '[K] switch', 190, api.H - 20, { size: 11, align: 'left', color: api.colors.dim });
+        text(ctx, api.touch ? 'tap to switch' : '[K] switch', 190, api.H - 20, { size: 11, align: 'left', color: api.colors.dim });
       }
 
       if (balls.some((b) => b.stuck)) {
-        text(ctx, 'SPACE TO LAUNCH', api.W / 2, api.H - 80, { size: 14, color: api.colors.dim });
+        text(ctx, api.touch ? 'TAP LAUNCH' : 'SPACE TO LAUNCH', api.W / 2, api.H - 80, { size: 14, color: api.colors.dim });
       }
     },
   };

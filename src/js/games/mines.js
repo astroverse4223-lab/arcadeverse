@@ -7,7 +7,9 @@ import { text, roundRect, glowRect, circle } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, randInt, shuffle, TAU, formatTime } from '../core/util.js';
 
-export const config = { width: 960, height: 660, music: 'chill-zen', lowerIsBetter: true };
+export const config = { width: 960, height: 660, music: 'chill-zen', lowerIsBetter: true,
+  touch: { buttons: [{ action: 'action2', label: 'FLAG' }], hint: 'Tap to reveal, FLAG to mark' },
+};
 
 const PRESETS = {
   easy: { w: 9, h: 9, mines: 10 },
@@ -169,6 +171,7 @@ export function create(api) {
   }
 
   let rightWasDown = false;
+  let flagMode = false;
 
   return {
     update(dt) {
@@ -185,14 +188,23 @@ export function create(api) {
 
       for (const row of grid) for (const c of row) c.anim = Math.max(0, c.anim - dt * 4);
 
+      // On touch there is no second button and no way to hold a modifier while
+      // tapping, so the FLAG control toggles a sticky mode instead.
+      if (api.input.pressed('action2') && api.touch) flagMode = !flagMode;
+      api.setStat('Mode', flagMode ? '🚩 Flag' : '⛏ Dig');
+
       const mouse = api.input.mouse;
       if (mouse.justDown && mouse.inside) {
         const c = cellAt(mouse.x, mouse.y);
-        if (c) { if (c.state === 'open') chord(c); else reveal(c); }
+        if (c) {
+          if (flagMode) toggleFlag(c);
+          else if (c.state === 'open') chord(c);
+          else reveal(c);
+        }
       }
 
-      // Right-click flagging (the shell suppresses the context menu).
-      const rightDown = api.input.keyDown('ShiftLeft') || api.input.down('action2');
+      // Right-click / Shift flagging for mouse and keyboard players.
+      const rightDown = api.input.keyDown('ShiftLeft') || (!api.touch && api.input.down('action2'));
       if (rightDown && !rightWasDown && mouse.inside) {
         const c = cellAt(mouse.x, mouse.y);
         if (c) toggleFlag(c);
@@ -260,7 +272,8 @@ export function create(api) {
       text(ctx, started ? formatTime(elapsed, true) : 'click to start', api.W / 2, api.H - 20, {
         size: 13, color: api.colors.n1,
       });
-      text(ctx, 'Shift / K = flag', 20, api.H - 20, { size: 11, align: 'left', color: api.colors.dim });
+      text(ctx, api.touch ? (flagMode ? 'FLAG MODE — tap to mark' : 'DIG MODE — tap to reveal') : 'Shift / K = flag',
+        20, api.H - 20, { size: 11, align: 'left', color: flagMode ? api.colors.gold : api.colors.dim });
       if (ghost) {
         const pct = clamp(1 - elapsed / ghost, 0, 1);
         ctx.fillStyle = 'rgba(255,255,255,.12)';

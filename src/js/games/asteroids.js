@@ -6,7 +6,9 @@
 import { text, circle, poly, line, makeStars, starfield, bar } from '../engine/draw.js';
 import { clamp, rand, randInt, chance, pick, TAU, dist } from '../core/util.js';
 
-export const config = { width: 900, height: 640, music: 'space-drift' };
+export const config = { width: 900, height: 640, music: 'space-drift',
+  touch: { pad: 'dpad', buttons: [{ action: 'action', label: 'FIRE' }, { action: 'action2', label: 'BUY' }], hint: 'Left/right turn, up thrusts' },
+};
 
 const EVENTS = [
   { id: 'swarm', name: 'Meteor Swarm', color: '#ff8a1e', dur: 12 },
@@ -397,7 +399,7 @@ export function create(api) {
       }
 
       if (upgradeMode) {
-        text(ctx, `SCRAP ${scrap}  ·  [K] buy next upgrade`, api.W / 2, api.H - 16, { size: 12, color: api.colors.dim });
+        text(ctx, `SCRAP ${scrap}  ·  ${api.touch ? 'BUY' : '[K]'} buy next upgrade`, api.W / 2, api.H - 16, { size: 12, color: api.colors.dim });
         let ux = 14;
         for (const u of UPGRADES) {
           text(ctx, `${u.name} ${upgrades[u.id]}`, ux, api.H - 34, { size: 11, align: 'left', color: upgrades[u.id] ? api.colors.n3 : api.colors.dim });

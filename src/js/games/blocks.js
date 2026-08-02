@@ -7,7 +7,9 @@ import { text, roundRect, glowRect, bar } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, shuffle, mulberry32, hashString, dayKey } from '../core/util.js';
 
-export const config = { width: 880, height: 680, music: 'chill-zen' };
+export const config = { width: 880, height: 680, music: 'chill-zen',
+  touch: { pad: 'dpad', buttons: [{ action: 'action', label: 'DROP' }, { action: 'restart', label: 'HOLD' }], hint: 'Up rotates, down soft-drops' },
+};
 
 const COLS = 10;
 const ROWS = 20;

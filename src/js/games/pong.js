@@ -8,7 +8,9 @@ import { getItem } from '../data/items.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 880, height: 560, music: 'arcade-fever' };
+export const config = { width: 880, height: 560, music: 'arcade-fever',
+  touch: { hint: 'Drag on your half to move the paddle' },
+};
 
 const TOURNAMENT = [
   { name: 'Rookie Circuit', skill: 0.55, target: 5 },

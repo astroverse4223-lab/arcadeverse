@@ -88,7 +88,8 @@ main, .nav, footer { position: relative; z-index: 2; }
   gap: 56px;
   align-items: center;
 }
-@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-art { display: none; } }
+/* Responsive overrides for the hero live in the mobile section at the end of
+   this file, so they are not undone by later same-specificity rules. */
 
 .eyebrow {
   font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
@@ -276,3 +277,67 @@ footer {
   font-size: .86rem;
 }
 footer p + p { margin-top: 8px; }
+
+/* ================================================================== *
+ * Responsive — kept last so nothing later can undo it                 *
+ * ================================================================== */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding-top: clamp(32px, 7vw, 60px);
+    padding-bottom: 50px;
+  }
+  /* The cabinet is decoration; on a narrow screen the copy matters more. */
+  .hero-art { display: none; }
+  .shots { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+
+  .nav { padding: 10px 16px; gap: 12px; }
+  .brand { font-size: 1rem; }
+
+  .hero { padding-left: 18px; padding-right: 18px; }
+  .lede { font-size: 1rem; }
+  .eyebrow { font-size: .7rem; letter-spacing: .18em; }
+
+  /* Full-width stacked buttons are far easier to hit than a wrapped row. */
+  .cta { flex-direction: column; align-items: stretch; gap: 10px; }
+  .btn { width: 100%; align-items: center; text-align: center; }
+
+  .badges { gap: 18px 26px; justify-content: space-between; }
+  .badges b { font-size: 1.5rem; }
+  .badges li { font-size: .68rem; letter-spacing: .06em; }
+
+  .band { padding-left: 18px; padding-right: 18px; }
+  .band h2 { font-size: clamp(24px, 7vw, 32px); }
+  .feature-grid { grid-template-columns: 1fr; }
+  .card { padding: 20px; }
+  .game-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .game .art { font-size: 2.1rem; }
+  .game .nm { font-size: .86rem; }
+  .game .md { font-size: .7rem; }
+
+  .faq details { padding: 14px 16px; }
+  footer { padding: 26px 18px 40px; }
+}
+
+@media (max-width: 380px) {
+  .game-grid { grid-template-columns: 1fr; }
+  .badges { gap: 14px 20px; }
+}
+
+/* Touch devices: nothing tappable below ~40px. */
+@media (hover: none), (pointer: coarse) {
+  .nav nav a { padding: 10px 4px; }
+  .brand { padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
+  .nav .ghlink { padding: 10px 16px; }
+  .faq summary { padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
+  footer a { display: inline-block; padding: 10px 6px; }
+  .btn { min-height: 52px; justify-content: center; }
+  /* Hover transforms stick on touch and look broken. */
+  .card:hover, .game:hover, .btn:hover, .shots img:hover { transform: none; }
+}

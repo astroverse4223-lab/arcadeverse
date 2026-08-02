@@ -4,7 +4,9 @@ import { text, roundRect, glowRect, circle, bar } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, TAU } from '../core/util.js';
 
-export const config = { width: 820, height: 660, music: 'chill-zen' };
+export const config = { width: 820, height: 660, music: 'chill-zen',
+  touch: { pad: 'dpad', hint: 'Tap tiles or use the pad', landscape: false },
+};
 
 export function create(api) {
   const blind = api.mode === 'blind';
@@ -217,7 +219,7 @@ export function create(api) {
       if (phase === 'input' && timed) {
         bar(ctx, api.W / 2 - 150, 84, 300, 5, clamp(timer / clamp(12 - level * 0.3, 4, 12), 0, 1), api.colors.n1);
       }
-      text(ctx, 'Arrows / WASD or click adjacent tiles', api.W / 2, api.H - 20, { size: 11, color: api.colors.dim });
+      text(ctx, api.touch ? 'Tap the next tile in the route' : 'Arrows / WASD or click adjacent tiles', api.W / 2, api.H - 20, { size: 11, color: api.colors.dim });
     },
   };
 }

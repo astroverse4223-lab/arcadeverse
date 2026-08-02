@@ -4,7 +4,9 @@ import { text, roundRect, glowRect } from '../engine/draw.js';
 import { bump } from '../systems/achievements.js';
 import { clamp, shuffle, pick, TAU } from '../core/util.js';
 
-export const config = { width: 900, height: 640, music: 'chill-zen' };
+export const config = { width: 900, height: 640, music: 'chill-zen',
+  touch: { hint: 'Tap cards to flip them', landscape: false },
+};
 
 const PACKS = {
   icons: ['★', '♦', '♠', '♥', '♣', '⬟', '⬢', '◆', '▲', '●', '✦', '✧', '⚡', '☀', '☾', '❄'],
