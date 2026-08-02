@@ -59,13 +59,18 @@ jobs:
           body: |
             ## ArcadeVerse ${{ github.event.inputs.tag || github.ref_name }}
 
-            Thirty original arcade games in one neon cabinet — free, offline, no accounts.
+            Thirty original arcade games in one neon cabinet — free, and fully
+            playable offline. Sign in with a username and password if you want
+            your progress and scores synced across devices; you never have to.
 
             ### Downloads
             | File | What it is |
             |---|---|
             | `ArcadeVerse Setup *.exe` | Windows installer (recommended) |
             | `ArcadeVerse *.exe` | Portable — run it from anywhere |
+
+            Prefer not to install anything? Play in your browser at
+            https://arcadeverse-production-529b.up.railway.app/play/
 
             ### A note on the SmartScreen warning
             These builds are **not code-signed**, so Windows will show
