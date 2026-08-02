@@ -94,11 +94,16 @@ main, .nav, footer { position: relative; z-index: 2; }
   font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
   color: var(--n3); margin-bottom: 18px;
 }
+/* Sized so the single-line wordmark always fits its column at --maxw. */
 .wordmark {
-  font-size: clamp(46px, 8.5vw, 92px);
+  font-size: clamp(40px, 5.4vw, 72px);
   font-weight: 850;
-  letter-spacing: .04em;
+  letter-spacing: .02em;
   margin-bottom: 20px;
+  white-space: nowrap;
+}
+@media (max-width: 460px) {
+  .wordmark { white-space: normal; font-size: 13vw; }
 }
 .wordmark .a { color: #fff; text-shadow: 0 0 26px rgba(0, 229, 255, .75), 0 0 70px rgba(0, 229, 255, .35); }
 .wordmark .b { color: var(--n2); text-shadow: 0 0 26px rgba(255, 47, 208, .75), 0 0 70px rgba(255, 47, 208, .35); }

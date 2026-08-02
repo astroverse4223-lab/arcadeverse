@@ -98,7 +98,8 @@
   const CELL = 16;
   const COLS = Math.floor(320 / CELL);
   const ROWS = Math.floor(240 / CELL);
-  let snake = [{ x: 4, y: 7 }];
+  // Seeded with a body so the cabinet never looks empty on first paint.
+  let snake = Array.from({ length: 9 }, (_, i) => ({ x: 9 - i, y: 7 }));
   let dir = { x: 1, y: 0 };
   let food = { x: 12, y: 7 };
   let stepAcc = 0;

@@ -23,6 +23,42 @@ npm run dist    # NSIS installer + portable .exe in dist/
 npm run pack    # unpacked build only
 ```
 
+Produces two ~78 MB files in `dist/`:
+
+| File | What it is |
+|---|---|
+| `ArcadeVerse Setup 1.0.0.exe` | NSIS installer — choose the install directory, desktop shortcut |
+| `ArcadeVerse 1.0.0.exe` | Portable — run it from anywhere, no install |
+
+The builds are **not code-signed**, so Windows SmartScreen will warn on first
+run (*More info → Run anyway*). Each release publishes `SHA256SUMS.txt` so a
+download can be verified.
+
+## Publishing
+
+```powershell
+pwsh tools/publish.ps1
+```
+
+One command: signs you in to GitHub if needed, creates the repository, pushes,
+enables GitHub Pages for `website/`, and tags `v1.0.0` — which triggers the
+release workflow that builds the Windows installer and attaches it to the
+release. Pass `-RepoName`, `-Tag` or `-Visibility private` to change the
+defaults.
+
+Afterwards, every release is just:
+
+```bash
+git tag v1.1.0 && git push origin v1.1.0
+```
+
+### Website
+
+`website/` is a static landing page deployed to GitHub Pages by
+`.github/workflows/pages.yml`. It reads the latest release from the GitHub API
+at runtime, so the download buttons, version, file sizes and download counts
+update themselves with no rebuild.
+
 ## The games
 
 | | | |
