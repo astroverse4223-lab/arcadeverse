@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ArcadeVerse — 30 arcade games in one neon cabinet</title>
+<meta name="description" content="A free, offline arcade platform for Windows. Thirty original games, 300 achievements, daily challenges, XP, cosmetics and seasonal events. No ads, no accounts, no network." />
+<meta property="og:title" content="ArcadeVerse" />
+<meta property="og:description" content="Thirty original arcade games, 300 achievements, daily challenges and a cabinet that never closes. Free for Windows." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#05030f" />
+<link rel="icon" href="icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="icon.png" alt="" width="30" height="30" />
+    <span>Arcade<b>Verse</b></span>
+  </a>
+  <nav>
+    <a href="#games">Games</a>
+    <a href="#features">Features</a>
+    <a href="#shots">Screens</a>
+    <a href="#faq">FAQ</a>
+    <a class="ghlink" href="https://github.com/OWNER/REPO" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Free · Windows · Offline</p>
+      <h1 class="wordmark"><span class="a">ARCADE</span><span class="b">VERSE</span></h1>
+      <p class="lede">
+        Thirty original arcade games in one neon cabinet. Three hundred achievements,
+        daily challenges, an XP economy, unlockable cosmetics, seasonal events —
+        and not a single advert, account or network call.
+      </p>
+
+      <div class="cta" id="downloads">
+        <a class="btn primary" id="dl-installer" href="https://github.com/OWNER/REPO/releases/latest" rel="noopener">
+          <span class="btn-main">Download for Windows</span>
+          <span class="btn-sub" id="dl-installer-sub">Installer · latest release</span>
+        </a>
+        <a class="btn" id="dl-portable" href="https://github.com/OWNER/REPO/releases/latest" rel="noopener">
+          <span class="btn-main">Portable .exe</span>
+          <span class="btn-sub" id="dl-portable-sub">No install needed</span>
+        </a>
+      </div>
+      <p class="meta" id="release-meta">Checking the latest release…</p>
+
+      <ul class="badges">
+        <li><b>30</b> games</li>
+        <li><b>120+</b> modes</li>
+        <li><b>300</b> achievements</li>
+        <li><b>0</b> bundled assets</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="cabinet">
+        <div class="marquee">ARCADEVERSE</div>
+        <canvas id="demo" width="320" height="240"></canvas>
+        <div class="controls"><i class="stick"></i><i class="b1"></i><i class="b2"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="band">
+    <h2>Built like a game, not a bundle</h2>
+    <div class="grid feature-grid">
+      <article class="card">
+        <div class="ico">🎮</div>
+        <h3>Thirty real games</h3>
+        <p>Snake, breakout, a maze-muncher, a bullet-hell, tower defense, mini golf, a typing trainer and more — each with three to seven distinct rule sets.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🏆</div>
+        <h3>300 achievements</h3>
+        <p>Bronze through Legendary, plus hidden, funny and seasonal trophies. Every one pays out XP and coins.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📅</div>
+        <h3>Daily challenges</h3>
+        <p>Five fresh objectives a day, scaled to how well you actually play. Clear them all for a bonus.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎨</div>
+        <h3>Deep customisation</h3>
+        <p>Ten themes, avatars, frames, titles, banners, trails, pets, soundtracks and per-game skins — all earned by playing.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔊</div>
+        <h3>Zero bundled assets</h3>
+        <p>Every sound and every note of music is synthesised at runtime with the Web Audio API. Every sprite is drawn to canvas each frame.</p>
+      </article>
+      <article class="card">
+        <div class="ico">♿</div>
+        <h3>Accessible by default</h3>
+        <p>Colour-blind palettes, high contrast, UI scaling, reduced motion, a difficulty assist, and full key and controller rebinding.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎬</div>
+        <h3>Capture built in</h3>
+        <p>One key for a screenshot, one for a clip — saved as WebM video or a real animated GIF, encoded in-app.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🧩</div>
+        <h3>Mods &amp; an editor</h3>
+        <p>A local mod browser for themes and packs, plus a block-logic editor with a live preview for building your own game.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔒</div>
+        <h3>Actually offline</h3>
+        <p>No telemetry, no accounts, no network code at all. Your save is a JSON file you can export and carry anywhere.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="games" class="band alt">
+    <h2>The cabinet line-up</h2>
+    <p class="sub">Every game is original — inspired by the classics, not copied from them.</p>
+    <div class="grid game-grid" id="game-grid"></div>
+  </section>
+
+  <section id="shots" class="band">
+    <h2>Inside the arcade</h2>
+    <div class="shots">
+      <figure><img src="shots/home.png" alt="ArcadeVerse home screen" loading="lazy" /><figcaption>The hub — player card, daily challenges, login streak</figcaption></figure>
+      <figure><img src="shots/library.png" alt="Game library" loading="lazy" /><figcaption>Library — search, filter, favourite and sort 30 games</figcaption></figure>
+      <figure><img src="shots/achievements.png" alt="Achievements screen" loading="lazy" /><figcaption>300 achievements across five tiers</figcaption></figure>
+      <figure><img src="shots/game.png" alt="Neon Serpent gameplay" loading="lazy" /><figcaption>Neon Serpent — one of thirty games</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="faq" class="band alt">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details open>
+        <summary>Is it really free?</summary>
+        <p>Yes. MIT licensed, no ads, no in-app purchases, no telemetry. The coins and gems in the app are earned by playing and cannot be bought.</p>
+      </details>
+      <details>
+        <summary>Does Windows warn me when I run it?</summary>
+        <p>Probably. The build is not code-signed — a certificate costs money this project doesn't have. SmartScreen will show "Windows protected your PC"; click <em>More info → Run anyway</em>. You can verify the download against the checksums attached to each release.</p>
+      </details>
+      <details>
+        <summary>Are the leaderboards online?</summary>
+        <p>No, and the app says so in the UI. ArcadeVerse has no network code whatsoever. "Global" and "Rivals" boards are a deterministic offline rival roster scaled to your own scores, so there is always someone just ahead of you.</p>
+      </details>
+      <details>
+        <summary>Is there multiplayer?</summary>
+        <p>Local two-player Pong only. There is no online or LAN play.</p>
+      </details>
+      <details>
+        <summary>Where is my progress saved?</summary>
+        <p><code>%APPDATA%\ArcadeVerse\save.json</code>, written atomically with a rolling backup. Profile → Export makes a portable copy.</p>
+      </details>
+      <details>
+        <summary>What are the system requirements?</summary>
+        <p>Windows 10 or 11, 64-bit, roughly 300 MB of disk. It runs on integrated graphics — drop the graphics preset to Low and it will hold 60 FPS on old hardware.</p>
+      </details>
+      <details>
+        <summary>Can I build it myself?</summary>
+        <p>Yes: <code>npm install &amp;&amp; npm start</code>, or <code>npm run dist</code> for the installer. The whole app is about 21,000 lines of vanilla JavaScript with no framework and no bundler.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <h2>One more game.</h2>
+    <p class="sub">It is always one more game.</p>
+    <a class="btn primary big" href="#downloads"><span class="btn-main">Download ArcadeVerse</span></a>
+  </section>
+
+</main>
+
+<footer>
+  <p>ArcadeVerse — MIT licensed. Built with Electron, Canvas and the Web Audio API.</p>
+  <p><a href="https://github.com/OWNER/REPO" rel="noopener">Source</a> · <a href="https://github.com/OWNER/REPO/releases" rel="noopener">Releases</a> · <a href="https://github.com/OWNER/REPO/issues" rel="noopener">Report a bug</a></p>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

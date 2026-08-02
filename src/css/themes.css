@@ -1,0 +1,200 @@
+/* ArcadeVerse — theme palettes.
+   Every theme defines the same token set so any screen works under any theme.
+   The background canvas reads `data-theme` to pick its animation style. */
+
+:root,
+[data-theme="cyberpunk"] {
+  --bg-0: #05030f;
+  --bg-1: #0b0820;
+  --bg-2: #120d2e;
+  --panel: rgba(20, 15, 48, .62);
+  --panel-solid: #14102c;
+  --line: rgba(140, 120, 255, .18);
+  --neon-1: #00e5ff;
+  --neon-2: #ff2fd0;
+  --neon-3: #b4ff39;
+  --gold: #ffc93c;
+  --text-0: #f2f0ff;
+  --text-1: #c9c4ec;
+  --text-2: #8983b5;
+  --danger: #ff4d6d;
+  --ok: #34e5a1;
+}
+
+[data-theme="synthwave"] {
+  --bg-0: #10041f;
+  --bg-1: #1b0733;
+  --bg-2: #2a0b4d;
+  --panel: rgba(48, 12, 82, .6);
+  --panel-solid: #250a42;
+  --line: rgba(255, 120, 220, .22);
+  --neon-1: #ff56c8;
+  --neon-2: #7b5cff;
+  --neon-3: #ffe45e;
+  --gold: #ffd166;
+  --text-0: #fff0fb;
+  --text-1: #ddc6f0;
+  --text-2: #9c86bd;
+  --danger: #ff5c7a;
+  --ok: #4be3c1;
+}
+
+[data-theme="retro"] {
+  --bg-0: #150f0a;
+  --bg-1: #241a10;
+  --bg-2: #33251a;
+  --panel: rgba(58, 41, 26, .62);
+  --panel-solid: #2c2015;
+  --line: rgba(255, 190, 100, .2);
+  --neon-1: #ffb03a;
+  --neon-2: #ff5f3a;
+  --neon-3: #ffe9a8;
+  --gold: #ffd166;
+  --text-0: #fff3df;
+  --text-1: #e4cba6;
+  --text-2: #a7896a;
+  --danger: #ff6b4a;
+  --ok: #9ed36a;
+}
+
+[data-theme="pixel"] {
+  --bg-0: #0d0d14;
+  --bg-1: #16162a;
+  --bg-2: #232347;
+  --panel: rgba(30, 30, 62, .68);
+  --panel-solid: #1d1d3a;
+  --line: rgba(120, 220, 255, .2);
+  --neon-1: #55e6ff;
+  --neon-2: #ff5f9e;
+  --neon-3: #ffe066;
+  --gold: #ffd93d;
+  --text-0: #ffffff;
+  --text-1: #c8d4ff;
+  --text-2: #7c86b8;
+  --danger: #ff5b5b;
+  --ok: #5cff9d;
+  --radius: 4px;
+  --radius-sm: 3px;
+}
+
+[data-theme="crt"] {
+  --bg-0: #020803;
+  --bg-1: #04140a;
+  --bg-2: #061f0f;
+  --panel: rgba(8, 40, 20, .6);
+  --panel-solid: #072b14;
+  --line: rgba(80, 255, 140, .22);
+  --neon-1: #4dff88;
+  --neon-2: #a8ff5c;
+  --neon-3: #d9ffb0;
+  --gold: #d6ff6a;
+  --text-0: #d9ffe4;
+  --text-1: #9df0b8;
+  --text-2: #5eae76;
+  --danger: #ff7a6b;
+  --ok: #7dff9e;
+}
+
+[data-theme="halloween"] {
+  --bg-0: #0b0510;
+  --bg-1: #170a1c;
+  --bg-2: #23102a;
+  --panel: rgba(45, 18, 52, .62);
+  --panel-solid: #1e0c25;
+  --line: rgba(255, 140, 40, .2);
+  --neon-1: #ff8a1e;
+  --neon-2: #8f4bff;
+  --neon-3: #b6ff3d;
+  --gold: #ffb638;
+  --text-0: #ffeede;
+  --text-1: #e2c6d6;
+  --text-2: #9d7d97;
+  --danger: #ff4d4d;
+  --ok: #8bff6a;
+}
+
+[data-theme="christmas"] {
+  --bg-0: #04101a;
+  --bg-1: #072133;
+  --bg-2: #0b3049;
+  --panel: rgba(10, 48, 70, .6);
+  --panel-solid: #08283c;
+  --line: rgba(160, 230, 255, .2);
+  --neon-1: #6fe8ff;
+  --neon-2: #ff5b6e;
+  --neon-3: #7dffa4;
+  --gold: #ffd76a;
+  --text-0: #f2fbff;
+  --text-1: #c7e6f5;
+  --text-2: #7fa5bb;
+  --danger: #ff6b7f;
+  --ok: #63e6a0;
+}
+
+[data-theme="space"] {
+  --bg-0: #01030c;
+  --bg-1: #050a1c;
+  --bg-2: #0a1230;
+  --panel: rgba(12, 22, 56, .6);
+  --panel-solid: #091025;
+  --line: rgba(120, 170, 255, .18);
+  --neon-1: #7aa6ff;
+  --neon-2: #c77dff;
+  --neon-3: #7dfce0;
+  --gold: #ffe08a;
+  --text-0: #eef3ff;
+  --text-1: #c0cbea;
+  --text-2: #7a86ad;
+  --danger: #ff6b8b;
+  --ok: #5fe3b6;
+}
+
+[data-theme="midnight"] {
+  --bg-0: #06070a;
+  --bg-1: #0c0f16;
+  --bg-2: #141926;
+  --panel: rgba(22, 27, 40, .68);
+  --panel-solid: #12161f;
+  --line: rgba(180, 200, 230, .12);
+  --neon-1: #8fd6ff;
+  --neon-2: #b9a3ff;
+  --neon-3: #a7f3d0;
+  --gold: #f0d78c;
+  --text-0: #eef2f8;
+  --text-1: #bcc5d4;
+  --text-2: #7b8598;
+  --danger: #ff7b8f;
+  --ok: #6ee7b7;
+}
+
+/* Accessibility: maximum separation, no glow bleed. */
+[data-theme="contrast"] {
+  --bg-0: #000000;
+  --bg-1: #0a0a0a;
+  --bg-2: #161616;
+  --panel: rgba(20, 20, 20, .96);
+  --panel-solid: #101010;
+  --line: rgba(255, 255, 255, .55);
+  --neon-1: #ffffff;
+  --neon-2: #ffe600;
+  --neon-3: #00ff88;
+  --gold: #ffe600;
+  --text-0: #ffffff;
+  --text-1: #f0f0f0;
+  --text-2: #c8c8c8;
+  --danger: #ff5555;
+  --ok: #00ff88;
+}
+body.high-contrast .panel,
+body.high-contrast .card { border-width: 2px; }
+body.high-contrast { --glow-strength: 0; }
+
+/* Colour-blind friendly accent overrides, applied on top of any theme. */
+body.cb-protanopia  { --neon-1: #4dc3ff; --neon-2: #ffd24d; --neon-3: #e8e8e8; --ok: #4dc3ff; --danger: #ffd24d; }
+body.cb-deuteranopia { --neon-1: #56b4e9; --neon-2: #e69f00; --neon-3: #f0e442; --ok: #56b4e9; --danger: #e69f00; }
+body.cb-tritanopia  { --neon-1: #ff6f91; --neon-2: #00c2a8; --neon-3: #ffd166; --ok: #00c2a8; --danger: #ff6f91; }
+
+/* Pixel theme squares off the whole UI. */
+[data-theme="pixel"] .panel,
+[data-theme="pixel"] .card,
+[data-theme="pixel"] .btn { image-rendering: pixelated; }

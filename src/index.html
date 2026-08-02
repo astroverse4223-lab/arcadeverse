@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyberpunk">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' app:;" />
+  <title>ArcadeVerse</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/ui.css" />
+  <link rel="stylesheet" href="/css/screens.css" />
+  <link rel="stylesheet" href="/css/fx.css" />
+</head>
+<body>
+  <!-- Animated backdrop: neon grid, particles, weather, lighting -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div id="bg-gradient" aria-hidden="true"></div>
+  <div id="bg-vignette" aria-hidden="true"></div>
+
+  <!-- Boot / loading -->
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-logo">
+        <span class="boot-word">ARCADE</span><span class="boot-word alt">VERSE</span>
+      </div>
+      <div class="boot-bar"><i></i></div>
+      <div class="boot-status">initialising cabinet…</div>
+    </div>
+  </div>
+
+  <div id="titlebar">
+    <div class="tb-brand"><span class="dot"></span> ArcadeVerse</div>
+    <div class="tb-spacer"></div>
+    <div class="tb-meta">
+      <span id="tb-clock">--:--</span>
+      <span id="tb-fps" class="tb-fps">-- FPS</span>
+    </div>
+  </div>
+
+  <!-- App shell -->
+  <div id="app" hidden>
+    <main id="screens"></main>
+  </div>
+
+  <!-- Overlays -->
+  <div id="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div id="fx-root" aria-hidden="true"></div>
+  <div id="crt-overlay" aria-hidden="true"><div class="scanlines"></div><div class="flicker"></div><div class="curve"></div></div>
+  <div id="screen-flash" aria-hidden="true"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+/* ArcadeVerse — screen effects: CRT, flash, shake, floating text, weather */
+
+/* ---------- CRT overlay ---------- */
+
+#crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+body.crt #crt-overlay { opacity: 1; }
+
+#crt-overlay .scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .34) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+#crt-overlay .flicker {
+  position: absolute;
+  inset: 0;
+  background: rgba(120, 255, 190, .05);
+  animation: crt-flicker 5.5s steps(2, end) infinite;
+}
+@keyframes crt-flicker {
+  0%, 97%, 100% { opacity: .25; }
+  97.4% { opacity: .55; }
+  98.2% { opacity: .1; }
+}
+#crt-overlay .curve {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 130px rgba(0, 0, 0, .85), inset 0 0 26px rgba(0, 0, 0, .6);
+  background: radial-gradient(120% 110% at 50% 50%, transparent 55%, rgba(0, 0, 0, .5));
+}
+body.crt #app { animation: crt-warp 8s ease-in-out infinite; }
+@keyframes crt-warp { 0%, 100% { filter: saturate(1.1); } 50% { filter: saturate(1.22) brightness(1.03); } }
+
+/* Optional aberration for the "bloom" graphics preset */
+body.bloom .panel, body.bloom .card, body.bloom .nav-tile { box-shadow: 0 18px 48px rgba(0, 0, 0, .45), 0 0 34px color-mix(in srgb, var(--neon-1) 12%, transparent); }
+body.bloom .wordmark { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--neon-1) 55%, transparent)); }
+body.no-blur .panel, body.no-blur .card, body.no-blur .nav-tile, body.no-blur .player-card, body.no-blur .currency { backdrop-filter: none; }
+body.no-blur .modal-backdrop { backdrop-filter: none; }
+
+/* ---------- Screen flash ---------- */
+
+#screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0;
+  background: #fff;
+}
+#screen-flash.go { animation: flash 260ms ease-out; }
+@keyframes flash { from { opacity: .72; } to { opacity: 0; } }
+
+/* ---------- Screen shake ---------- */
+
+body.shake-1 #app, body.shake-1 #bg-canvas { animation: shake-s 220ms ease-out; }
+body.shake-2 #app, body.shake-2 #bg-canvas { animation: shake-m 320ms ease-out; }
+body.shake-3 #app, body.shake-3 #bg-canvas { animation: shake-l 440ms ease-out; }
+@keyframes shake-s {
+  0%, 100% { transform: none; }
+  25% { transform: translate(3px, -2px); }
+  50% { transform: translate(-3px, 2px); }
+  75% { transform: translate(2px, 2px); }
+}
+@keyframes shake-m {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-7px, 4px) rotate(-.25deg); }
+  35% { transform: translate(7px, -5px) rotate(.25deg); }
+  55% { transform: translate(-5px, -3px); }
+  80% { transform: translate(4px, 3px); }
+}
+@keyframes shake-l {
+  0%, 100% { transform: none; }
+  10% { transform: translate(-13px, 8px) rotate(-.55deg); }
+  25% { transform: translate(13px, -9px) rotate(.55deg); }
+  45% { transform: translate(-10px, -7px) rotate(-.3deg); }
+  65% { transform: translate(9px, 8px) rotate(.3deg); }
+  85% { transform: translate(-5px, 3px); }
+}
+
+/* ---------- Floating combat / reward text ---------- */
+
+#fx-root { position: fixed; inset: 0; z-index: 130; pointer-events: none; overflow: hidden; }
+.float-text {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--neon-3);
+  text-shadow: 0 0 14px currentColor, 0 2px 6px rgba(0, 0, 0, .8);
+  animation: float-up 1150ms var(--ease-out) both;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+@keyframes float-up {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+  18%  { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  36%  { transform: translate(-50%, -66%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(.95); }
+}
+
+/* ---------- Level-up banner ---------- */
+
+.levelup {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  z-index: 145;
+  padding: 20px 46px;
+  border-radius: 16px;
+  text-align: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 35%, #1a1030), color-mix(in srgb, var(--neon-2) 30%, #1a1030));
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 70px color-mix(in srgb, var(--gold) 45%, transparent);
+  animation: levelup 2600ms var(--ease-out) both;
+  pointer-events: none;
+}
+.levelup .t { font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.levelup .n { font-family: var(--font-display); font-size: 3rem; font-weight: 850; line-height: 1; text-shadow: 0 0 24px var(--gold); }
+@keyframes levelup {
+  0%   { opacity: 0; transform: translateX(-50%) scale(.6) translateY(30px); }
+  12%  { opacity: 1; transform: translateX(-50%) scale(1.06) translateY(0); }
+  20%  { transform: translateX(-50%) scale(1); }
+  82%  { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(.96) translateY(-24px); }
+}
+
+/* ---------- Cheat-code / easter-egg banner ---------- */
+
+.cheat-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 90px;
+  transform: translateX(-50%);
+  z-index: 145;
+  padding: 12px 28px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  background: #000;
+  border: 1px solid var(--neon-3);
+  color: var(--neon-3);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--neon-3) 45%, transparent);
+  animation: cheat 2400ms var(--ease-out) both;
+  pointer-events: none;
+}
+@keyframes cheat {
+  0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  10%, 80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+}
+
+/* ---------- Recording indicator ---------- */
+
+.rec-dot {
+  position: fixed;
+  top: calc(var(--titlebar-h) + 10px);
+  right: 18px;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, .65);
+  border: 1px solid var(--danger);
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  color: var(--danger);
+}
+.rec-dot::before {
+  content: "";
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse-dot 1s infinite;
+}
+
+/* ---------- Confetti / firework particles are canvas-drawn (fx.js) ---------- */
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 135;
+  pointer-events: none;
+}
+
+/* ---------- Loading spinner ---------- */
+
+.spinner {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .12);
+  border-top-color: var(--neon-1);
+  animation: spin .8s linear infinite;
+}
