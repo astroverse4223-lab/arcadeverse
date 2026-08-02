@@ -6,9 +6,14 @@
   "author": "ArcadeVerse",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
+    "serve": "node server/index.js",
+    "deploy:railway": "railway up",
     "icon": "node tools/make-icon.mjs",
     "publish": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/publish.ps1",
     "dist": "npm run icon && electron-builder --win",

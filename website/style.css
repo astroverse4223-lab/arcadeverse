@@ -130,6 +130,9 @@ main, .nav, footer { position: relative; z-index: 2; }
 }
 .btn.primary .btn-sub { color: rgba(6, 3, 15, .72); }
 .btn.primary:hover { box-shadow: 0 0 44px rgba(0, 229, 255, .42), 0 16px 44px rgba(0, 0, 0, .5); }
+.btn.play { border-color: rgba(180, 255, 57, .45); }
+.btn.play .btn-main { color: var(--n3); }
+.btn.play:hover { border-color: var(--n3); box-shadow: 0 0 34px rgba(180, 255, 57, .3), 0 14px 40px rgba(0, 0, 0, .5); }
 .btn.big { padding: 18px 40px; font-size: 1.1rem; }
 .btn.big .btn-main { font-size: 1.15rem; }
 

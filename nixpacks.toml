@@ -1,0 +1,17 @@
+# Railway / Nixpacks build.
+#
+# The web host has zero runtime dependencies, and Electron + electron-builder
+# are devDependencies, so `--omit=dev` skips a ~200 MB toolchain download and
+# makes deploys take seconds instead of minutes.
+
+[phases.setup]
+nixPkgs = ['nodejs_20']
+
+[phases.install]
+cmds = ['npm ci --omit=dev --no-audit --no-fund']
+
+[phases.build]
+cmds = ['node -e "console.log(\'no build step: the app ships as plain ES modules\')"']
+
+[start]
+cmd = 'node server/index.js'

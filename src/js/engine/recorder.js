@@ -28,13 +28,22 @@ async function saveBinary(bytes, ext, name) {
 export async function screenshot(canvas, name = 'screenshot') {
   sfx('blip');
   let bytes = null;
+
+  // In the browser there is no window capture, so fall back to whichever
+  // canvas is on screen rather than silently doing nothing.
+  const source = canvas
+    || (bridge()?.capturePage ? null : document.getElementById('game-canvas') || document.getElementById('bg-canvas'));
+
   if (bridge()?.capturePage && !canvas) {
     bytes = await bridge().capturePage();
-  } else if (canvas) {
-    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
-    bytes = new Uint8Array(await blob.arrayBuffer());
+  } else if (source) {
+    const blob = await new Promise((res) => source.toBlob(res, 'image/png'));
+    if (blob) bytes = new Uint8Array(await blob.arrayBuffer());
   }
-  if (!bytes) return null;
+  if (!bytes) {
+    toast({ title: 'Nothing to capture', body: 'Open a game first', icon: '📸' });
+    return null;
+  }
   const path = await saveBinary(bytes, 'png', name);
   bump('screenshots');
   evaluateAchievements();

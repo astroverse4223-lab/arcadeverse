@@ -140,7 +140,14 @@ function registerGlobals() {
 
     if (e.code === 'F11') {
       e.preventDefault();
-      await window.arcade?.window?.toggleFullScreen?.();
+      if (window.arcade?.window?.toggleFullScreen) {
+        await window.arcade.window.toggleFullScreen();
+      } else if (document.fullscreenElement) {
+        // Browser build: the Fullscreen API stands in for the Electron window.
+        await document.exitFullscreen().catch(() => {});
+      } else {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      }
       return;
     }
     if (e.code === 'F2') {
