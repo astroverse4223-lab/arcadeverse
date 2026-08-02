@@ -55,7 +55,6 @@ jobs:
           files: |
             dist/*.exe
             dist/*.exe.blockmap
-            dist/latest.yml
             dist/SHA256SUMS.txt
           body: |
             ## ArcadeVerse ${{ github.event.inputs.tag || github.ref_name }}
