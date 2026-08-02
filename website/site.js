@@ -192,12 +192,10 @@
       drawDemo();
     }
   }
-  if (reduceMotion) {
-    drawBackdrop(0);
-    drawDemo();
-  } else {
-    requestAnimationFrame(frame);
-  }
+  // Paint once up front so the cabinet is never blank before the first step.
+  drawBackdrop(0);
+  drawDemo();
+  if (!reduceMotion) requestAnimationFrame(frame);
 
   /* ------------------------------------------------------------------ *
    * Game grid                                                           *

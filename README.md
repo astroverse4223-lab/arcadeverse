@@ -59,6 +59,30 @@ git tag v1.1.0 && git push origin v1.1.0
 at runtime, so the download buttons, version, file sizes and download counts
 update themselves with no rebuild.
 
+## Web deployment (Railway)
+
+`server/index.js` is a zero-dependency Node host that serves both halves of the
+project from one process:
+
+| Route | Serves |
+|---|---|
+| `/` | the landing page (`website/`) |
+| `/play/` | **the arcade, playable in a browser** (`src/`) |
+| `/healthz` | JSON healthcheck for the platform |
+
+```bash
+npm run serve            # http://localhost:3000
+railway up --service arcadeverse   # deploy
+```
+
+The renderer degrades gracefully without the Electron preload bridge — saves go
+to `localStorage`, captures download instead of writing to disk, and the mods
+screen explains it needs the desktop app — so `src/` runs in a browser
+unmodified. `nixpacks.toml` installs with `--omit=dev`, which skips the ~200 MB
+Electron toolchain the server has no use for.
+
+Live: <https://arcadeverse-production-529b.up.railway.app/>
+
 ## The games
 
 | | | |

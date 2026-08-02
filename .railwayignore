@@ -1,0 +1,9 @@
+# Nothing here is needed by the web host.
+node_modules/
+dist/
+build/
+.git/
+tools/
+electron/
+.github/
+*.log

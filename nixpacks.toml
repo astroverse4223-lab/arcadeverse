@@ -3,6 +3,8 @@
 # The web host has zero runtime dependencies, and Electron + electron-builder
 # are devDependencies, so `--omit=dev` skips a ~200 MB toolchain download and
 # makes deploys take seconds instead of minutes.
+#
+# There is no build step: the app ships as plain ES modules with no bundler.
 
 [phases.setup]
 nixPkgs = ['nodejs_20']
@@ -11,7 +13,7 @@ nixPkgs = ['nodejs_20']
 cmds = ['npm ci --omit=dev --no-audit --no-fund']
 
 [phases.build]
-cmds = ['node -e "console.log(\'no build step: the app ships as plain ES modules\')"']
+cmds = []
 
 [start]
 cmd = 'node server/index.js'
