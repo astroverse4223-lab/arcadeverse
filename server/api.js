@@ -110,8 +110,10 @@ async function handle(req, res, url) {
   }
 
   try {
-    if (!db.isReady()) {
-      // The app is designed to work without a backend; say so plainly.
+    // Retries a dropped connection rather than staying offline for the life of
+    // the process. The app is designed to work without a backend, so if it is
+    // genuinely down, say so plainly.
+    if (!db.isReady() && !(await db.ensureReady())) {
       json(res, 503, { error: 'offline', message: 'Cloud features are unavailable.', db: db.status() });
       return true;
     }

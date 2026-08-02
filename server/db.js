@@ -76,11 +76,11 @@ create index if not exists scores_game_time_idx  on scores (game, created_at des
 create unique index if not exists scores_best_idx on scores (player_id, game, mode);
 `;
 
-async function init() {
-  if (!pool) {
-    console.log('[db] no DATABASE_URL — running without cloud features');
-    return false;
-  }
+let lastAttempt = 0;
+let attempting = null;
+const RETRY_AFTER_MS = 15_000;
+
+async function connect() {
   try {
     await pool.query(SCHEMA);
     await pool.query('delete from sessions where expires_at < now()');
@@ -93,6 +93,41 @@ async function init() {
     ready = false;
   }
   return ready;
+}
+
+/**
+ * Postgres is not always accepting connections at the instant a new container
+ * boots. A single attempt at startup meant one unlucky deploy left the process
+ * permanently "offline" — accounts and leaderboards dead until someone
+ * redeployed — so keep trying, and let requests trigger a retry too.
+ */
+async function init(retries = 6) {
+  if (!pool) {
+    console.log('[db] no DATABASE_URL — running without cloud features');
+    return false;
+  }
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    lastAttempt = Date.now();
+    if (await connect()) return true;
+    if (attempt === retries) break;
+    const delay = Math.min(1000 * 2 ** attempt, 20_000);
+    console.log(`[db] retrying in ${Math.round(delay / 1000)}s (attempt ${attempt + 2}/${retries + 1})`);
+    await new Promise((r) => setTimeout(r, delay));
+  }
+  return false;
+}
+
+/**
+ * Called before serving an API request: reconnects in the background if the
+ * pool went away, without making the caller wait on a dead database.
+ */
+async function ensureReady() {
+  if (ready || !pool) return ready;
+  if (attempting) return attempting;
+  if (Date.now() - lastAttempt < RETRY_AFTER_MS) return false;
+  lastAttempt = Date.now();
+  attempting = connect().finally(() => { attempting = null; });
+  return attempting;
 }
 
 const isReady = () => ready;
@@ -338,7 +373,7 @@ async function globalBoard(limit = 50) {
 }
 
 module.exports = {
-  init, isReady, status, pool,
+  init, isReady, ensureReady, status, pool,
   register, login, logout, sessionPlayer, changePassword, deleteAccount, publicPlayer,
   loadSave, storeSave,
   submitScore, leaderboard, playerRank, globalBoard,
