@@ -3,11 +3,15 @@
 (() => {
   'use strict';
 
-  /** Set at deploy time by the Pages workflow; falls back for local preview. */
-  const REPO = document.documentElement.dataset.repo
-    || (location.hostname.endsWith('github.io') ? location.pathname.split('/').filter(Boolean)[0] : null);
-  const OWNER = location.hostname.endsWith('github.io') ? location.hostname.split('.')[0] : null;
-  const SLUG = OWNER && REPO ? `${OWNER}/${REPO}` : null;
+  /**
+   * The repository these downloads come from.
+   *
+   * This used to be inferred from the hostname, which only worked on
+   * github.io — anywhere else (Railway, a custom domain, localhost) the
+   * download links kept the OWNER/REPO placeholder and 404'd. It is a public
+   * repo, so naming it outright is both simpler and host independent.
+   */
+  const SLUG = document.documentElement.dataset.repoSlug || 'astroverse4223-lab/arcadeverse';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -290,10 +294,10 @@
   }
   loadRelease();
 
-  /* Point every OWNER/REPO placeholder at the real repository. */
-  if (SLUG) {
-    for (const a of document.querySelectorAll('a[href*="OWNER/REPO"]')) {
-      a.href = a.href.replace('OWNER/REPO', SLUG);
+  /* A fork stamped by the Pages workflow retargets its own links. */
+  if (SLUG !== 'astroverse4223-lab/arcadeverse') {
+    for (const a of document.querySelectorAll('a[href*="astroverse4223-lab/arcadeverse"]')) {
+      a.href = a.href.replace('astroverse4223-lab/arcadeverse', SLUG);
     }
   }
 })();

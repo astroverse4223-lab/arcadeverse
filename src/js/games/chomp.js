@@ -61,12 +61,14 @@ export function create(api) {
   let player, ghosts, pellets, powerPellets, fruits, boss;
   let level, lives, frightened, frightenedTime, ghostsEaten, chainThisPellet;
   let modeTimer, scatterMode, readyTimer, deathTimer;
+  let levelToken = 0;
 
   level = 1;
   lives = 3;
   buildLevel();
 
   function buildLevel() {
+    levelToken++;
     const usesClassic = api.mode === 'classic' && level === 1;
     map = usesClassic ? CLASSIC.map((r) => r.split('')) : generateMaze(21, 21, level);
     rows = map.length;
@@ -138,33 +140,91 @@ export function create(api) {
 
   /* ---------------- movement ---------------- */
 
-  function gridMove(entity, dt, speed) {
-    const atX = Math.abs(entity.px - Math.round(entity.px)) < 0.06;
-    const atY = Math.abs(entity.py - Math.round(entity.py)) < 0.06;
-    const centred = atX && atY;
-
-    if (centred) {
-      entity.px = Math.round(entity.px);
-      entity.py = Math.round(entity.py);
-      entity.x = wrapX(entity.px);
-      entity.y = entity.py;
-
-      if (entity.want && (entity.want[0] || entity.want[1])) {
-        if (!wall(entity.x + entity.want[0], entity.y + entity.want[1])) {
-          entity.dir = entity.want.slice();
-        }
-      }
-      if (wall(entity.x + entity.dir[0], entity.y + entity.dir[1])) {
-        entity.dir = [0, 0];
-      }
-    }
-
-    entity.px += entity.dir[0] * speed * dt;
-    entity.py += entity.dir[1] * speed * dt;
-    if (entity.px < -0.5) entity.px = cols - 0.5;
-    if (entity.px > cols - 0.5) entity.px = -0.5;
+  /** Snap an entity's logical cell to its float position. */
+  function syncCell(entity) {
     entity.x = wrapX(Math.round(entity.px));
     entity.y = Math.round(entity.py);
+  }
+
+  /**
+   * Decide the direction at a cell centre: take the buffered turn if the way is
+   * clear, otherwise carry on, otherwise stop against the wall.
+   */
+  function decideDirection(entity) {
+    syncCell(entity);
+    const want = entity.want;
+    if (want && (want[0] || want[1]) && !wall(entity.x + want[0], entity.y + want[1])) {
+      entity.dir = [want[0], want[1]];
+    }
+    if (wall(entity.x + entity.dir[0], entity.y + entity.dir[1])) entity.dir = [0, 0];
+  }
+
+  /**
+   * Grid movement, stepping centre to centre.
+   *
+   * The previous version asked "am I within 0.06 of a centre?" each frame, but
+   * an entity covers ~0.10 cells per frame at 60 Hz, so it steps straight over
+   * junctions and the test almost never fires — turning silently stops working.
+   * (It happened to pass at 144 Hz, which is why it looked fine in testing.)
+   * Now we consume the frame's travel in centre-to-centre segments, so a
+   * junction can never be skipped no matter the speed or frame rate.
+   *
+   * @param {(e: object) => void} [onCentre] called each time a centre is reached
+   */
+  function gridMove(entity, dt, speed, onCentre) {
+    let remaining = Math.max(0, speed * dt);
+    let guard = 0;
+    // Eating the last pellet rebuilds the level mid-loop; stop touching the
+    // entity we were given once that happens.
+    const token = levelToken;
+
+    if (!entity.dir[0] && !entity.dir[1]) {
+      decideDirection(entity);
+      if (!entity.dir[0] && !entity.dir[1]) return;
+    }
+
+    while (remaining > 1e-9 && guard++ < 32) {
+      const [dx, dy] = entity.dir;
+      if (!dx && !dy) break;
+
+      // Entities always travel one axis at a time, so the next centre is simply
+      // the next integer along that axis.
+      const pos = dx ? entity.px : entity.py;
+      const target = (dx > 0 || dy > 0) ? Math.floor(pos + 1e-9) + 1 : Math.ceil(pos - 1e-9) - 1;
+      const step = Math.abs(target - pos);
+
+      if (remaining < step) {
+        entity.px += dx * remaining;
+        entity.py += dy * remaining;
+        remaining = 0;
+        break;
+      }
+
+      // Land exactly on the centre, then choose where to go from there.
+      if (dx) entity.px = target; else entity.py = target;
+      remaining -= step;
+
+      // Side tunnels.
+      if (entity.px < 0) entity.px = cols - 1;
+      else if (entity.px > cols - 1) entity.px = 0;
+
+      syncCell(entity);
+      onCentre?.(entity);
+      if (levelToken !== token) return;
+      decideDirection(entity);
+    }
+
+    syncCell(entity);
+  }
+
+  /** Reversing is always legal and should feel instant, not wait for a centre. */
+  function tryReverse(entity, want) {
+    if (!want) return false;
+    if (want[0] === -entity.dir[0] && want[1] === -entity.dir[1] && (entity.dir[0] || entity.dir[1])) {
+      entity.dir = [want[0], want[1]];
+      return true;
+    }
+    return false;
   }
 
   function ghostTarget(g) {
@@ -303,8 +363,11 @@ export function create(api) {
       else if (api.input.pressed('left') || api.input.down('left')) player.want = [-1, 0];
       else if (api.input.pressed('right') || api.input.down('right')) player.want = [1, 0];
 
+      // A 180° turn is legal anywhere, so apply it without waiting for a centre.
+      tryReverse(player, player.want);
+
       const speed = player.speed + level * 0.12;
-      gridMove(player, dt, frightened ? speed * 1.05 : speed);
+      gridMove(player, dt, frightened ? speed * 1.05 : speed, eatPellet);
       player.mouth += dt * 12;
       eatPellet();
 
@@ -328,10 +391,9 @@ export function create(api) {
           continue;
         }
         const gs = g.state === 'eaten' ? g.speed * 2.1 : frightened ? g.speed * 0.55 : g.speed;
-        const wasCentred = Math.abs(g.px - Math.round(g.px)) < 0.06 && Math.abs(g.py - Math.round(g.py)) < 0.06;
-        if (wasCentred) steerGhost(g);
+        // Ghosts pick their next turn at every centre they pass through.
         g.want = null;
-        gridMove(g, dt, gs);
+        gridMove(g, dt, gs, steerGhost);
 
         if (g.state === 'eaten' && Math.hypot(g.x - g.home.x, g.y - g.home.y) < 1) {
           g.state = 'normal';

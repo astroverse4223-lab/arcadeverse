@@ -4,7 +4,7 @@ import { text, roundRect, bar, circle } from '../engine/draw.js';
 import { best } from '../systems/achievements.js';
 import { clamp, rand, randInt, chance, pick, shuffle } from '../core/util.js';
 
-export const config = { width: 860, height: 600, music: 'arcade-fever',
+export const config = { width: 860, height: 600, music: 'arcade-fever', textInput: true,
   touch: { keyboard: true, hint: 'Tap an answer, or type it' },
 };
 

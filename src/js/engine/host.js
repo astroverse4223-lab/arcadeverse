@@ -418,9 +418,12 @@ export class GameHost {
     }
     if (!this.game) return;
 
-    if (Input.pressed('pause')) this.togglePause();
-    if (Input.pressed('screenshot')) this.doScreenshot();
-    if (Input.pressed('record')) this.doRecord();
+    // Games that read typed text must not lose letters to shortcuts — the
+    // default pause binding includes "P", which made it impossible to type
+    // that letter. In text mode only Escape pauses.
+    // Screenshot and clip keys are owned by the global handler in app.js;
+    // handling them here as well fired them twice per press.
+    if (this.config.textInput ? Input.keyPressed('Escape') : Input.pressed('pause')) this.togglePause();
 
     if (!this.paused) {
       this.elapsed += dt;

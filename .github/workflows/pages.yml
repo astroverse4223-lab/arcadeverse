@@ -25,9 +25,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Stamp the repository slug into the page
+        # The page has a sensible default baked in; this keeps a fork pointing
+        # at its own releases without editing any source.
         run: |
-          sed -i "s|OWNER/REPO|${GITHUB_REPOSITORY}|g" website/index.html
-          sed -i "s|<html lang=\"en\">|<html lang=\"en\" data-repo=\"${GITHUB_REPOSITORY#*/}\">|" website/index.html
+          sed -i "s|<html lang=\"en\">|<html lang=\"en\" data-repo-slug=\"${GITHUB_REPOSITORY}\">|" website/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

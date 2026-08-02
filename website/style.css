@@ -75,7 +75,8 @@ main, .nav, footer { position: relative; z-index: 2; }
   border: 1px solid var(--line); padding: 6px 14px; border-radius: 99px; color: var(--text-0);
 }
 .nav .ghlink:hover { border-color: var(--n1); }
-@media (max-width: 720px) { .nav nav a:not(.ghlink) { display: none; } }
+/* Mobile nav is handled in the responsive section at the end of this file:
+   the links stay reachable rather than being hidden outright. */
 
 /* ---------- hero ---------- */
 
@@ -294,10 +295,42 @@ footer p + p { margin-top: 8px; }
   .shots { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 860px) {
+  /* Keep the section links reachable instead of hiding them: the row scrolls
+     sideways under the brand, which is what a one-hand thumb expects. */
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding-bottom: 8px;
+  }
+  .nav nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .nav nav::-webkit-scrollbar { display: none; }
+  .nav nav a {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid var(--line);
+    font-size: .86rem;
+    white-space: nowrap;
+  }
+  .nav .ghlink { margin-left: auto; order: 2; }
+}
+
 @media (max-width: 720px) {
   body { font-size: 16px; }
 
-  .nav { padding: 10px 16px; gap: 12px; }
+  .nav { padding: 10px 16px 8px; gap: 12px; }
   .brand { font-size: 1rem; }
 
   .hero { padding-left: 18px; padding-right: 18px; }

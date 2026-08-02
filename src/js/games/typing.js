@@ -5,7 +5,7 @@ import { bump, best } from '../systems/achievements.js';
 import { state, touch } from '../core/store.js';
 import { clamp, rand, randInt, pick, shuffle, TAU } from '../core/util.js';
 
-export const config = { width: 940, height: 620, music: 'chill-zen',
+export const config = { width: 940, height: 620, music: 'chill-zen', textInput: true,
   touch: { keyboard: true, hint: 'Tap the box to open your keyboard' },
 };
 
@@ -43,6 +43,8 @@ export function create(api) {
 
   let target, typed, startedAt, correctChars, totalChars, errors, timeLeft;
   let falling, spawnTimer, lives, activeWord, ended, wpmHistory;
+  let layout = null;
+  let errorFlash = 0;
 
   typed = '';
   startedAt = 0;
@@ -62,6 +64,40 @@ export function create(api) {
   function nextTarget() {
     target = source ? pick(source) : shuffle(WORDS).slice(0, 12).join(' ');
     typed = '';
+    layout = null;      // recomputed on the next draw
+  }
+
+  /**
+   * Lay the passage out with word-aware wrapping.
+   *
+   * Wrapping per character split words across lines, which is exactly what a
+   * typing test must not do — you read the next word, not the next glyph.
+   * Cached because the metrics only change when the passage or width does.
+   */
+  function buildLayout(ctx, boxX, boxY, boxW) {
+    const cells = [];
+    const lineHeight = 30;
+    let x = boxX;
+    let y = boxY;
+
+    // Keep the trailing space with its word so the break lands between words.
+    const chunks = target.match(/\S+\s*/g) || [target];
+    let index = 0;
+
+    for (const chunk of chunks) {
+      const word = chunk.replace(/\s+$/, '');
+      const wordWidth = ctx.measureText(word).width;
+      if (x > boxX && x + wordWidth > boxX + boxW) {
+        x = boxX;
+        y += lineHeight;
+      }
+      for (const ch of chunk) {
+        const w = ctx.measureText(ch).width;
+        cells.push({ ch, x, y, w, i: index++ });
+        x += w;
+      }
+    }
+    return { cells, width: boxW, lineHeight };
   }
 
   function wpm() {
@@ -119,6 +155,7 @@ export function create(api) {
       }
     } else {
       errors++;
+      errorFlash = 0.45;
       api.comboBreak();
       api.sfx('wrong');
       api.shake(0.6);
@@ -155,6 +192,8 @@ export function create(api) {
   return {
     update(dt) {
       if (ended) return;
+
+      errorFlash = Math.max(0, errorFlash - dt * 2);
 
       for (const ch of api.input.typed()) typeChar(ch);
 
@@ -250,14 +289,17 @@ export function create(api) {
         ctx.font = '600 21px Cascadia Mono, Consolas, monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        let x = boxX;
-        let y = boxY - 26;
         const spaceW = ctx.measureText(' ').width;
 
-        for (let i = 0; i < target.length; i++) {
-          const ch = target[i];
-          const w = ctx.measureText(ch).width;
-          if (x + w > boxX + boxW) { x = boxX; y += 30; }
+        if (!layout || layout.width !== boxW) layout = buildLayout(ctx, boxX, boxY - 26, boxW);
+
+        for (const cell of layout.cells) {
+          const { ch, x, y, w, i } = cell;
+          if (i === typed.length && errorFlash > 0) {
+            // Show which key was rejected instead of just refusing to advance.
+            ctx.fillStyle = `rgba(255,77,109,${0.25 + errorFlash})`;
+            ctx.fillRect(x - 1, y - 2, (w || spaceW) + 2, 28);
+          }
           if (i < typed.length) {
             ctx.fillStyle = api.colors.n3;
           } else if (i === typed.length) {
@@ -267,7 +309,6 @@ export function create(api) {
             ctx.fillStyle = 'rgba(200,212,238,.45)';
           }
           ctx.fillText(ch, x, y);
-          x += w;
         }
       }
 

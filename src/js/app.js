@@ -152,7 +152,8 @@ function registerGlobals() {
     }
     if (e.code === 'F2') {
       e.preventDefault();
-      await screenshot(null, currentScreen() || 'arcadeverse');
+      // Inside a game, capture the playfield rather than the whole window.
+      await screenshot(document.getElementById('game-canvas') || null, currentScreen() || 'arcadeverse');
       return;
     }
     if (e.code === 'F9') {

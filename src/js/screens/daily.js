@@ -141,6 +141,13 @@ export function openWheel() {
   const resultNode = el('div.center.mt', { text: 'Give it a spin!' });
   const spinBtn = el('button.btn.primary.huge', { onclick: startSpin }, ['SPIN']);
 
+  // Declared before the modal so the close handler can always reach it.
+  let stopTick = null;
+
+  const closeBtn = el('button.btn.ghost', {
+    onclick: () => { if (!spinning) closeModal(); },
+  }, ['Close']);
+
   modal([
     el('h2.center', { text: 'Lucky Spin' }),
     el('div.wheel-wrap', null, [
@@ -149,10 +156,15 @@ export function openWheel() {
     ]),
     resultNode,
     el('div.modal-actions', null, [
-      el('button.btn.ghost', { onclick: () => closeModal() }, ['Close']),
+      closeBtn,
       spinBtn,
     ]),
-  ], { dismissable: false });
+  ], {
+    dismissable: false,
+    // Without this the animation subscriber survives the modal and keeps
+    // spinning — and re-firing — against a canvas that is no longer on screen.
+    onClose: () => { stopTick?.(); stopTick = null; },
+  });
 
   const ctx = canvas.getContext('2d');
   const R = 170;
@@ -162,7 +174,6 @@ export function openWheel() {
   let velocity = 0;
   let targetAngle = 0;
   let winner = -1;
-  let stopTick = null;
 
   function draw() {
     ctx.clearRect(0, 0, 340, 340);
@@ -214,6 +225,7 @@ export function openWheel() {
     if (spinning) return;
     spinning = true;
     spinBtn.classList.add('disabled');
+    closeBtn.classList.add('disabled');   // no closing mid-spin, or the prize is lost
     winner = rollWheel();
     sfx('spin');
 
@@ -235,6 +247,7 @@ export function openWheel() {
         stopTick?.();
         stopTick = null;
         spinning = false;
+        closeBtn.classList.remove('disabled');
         const { prize, item } = applySpinResult(winner);
         resultNode.textContent = item ? `${prize.label} — ${item.name}!` : `${prize.label}!`;
         resultNode.className = 'center mt';
