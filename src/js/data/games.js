@@ -225,7 +225,9 @@ export const GAMES = [
     g1: '#3a3a45', g2: '#111116', tint: '#cfd6e4',
     desc: 'Classic, hexagonal and giant boards, plus a race against the clock.',
     controls: 'Click to reveal · Right-click to flag',
-    unlockLevel: 2, scoreLabel: 'Time',
+    // Fastest clear wins. This mirrors `lowerIsBetter` in the game's own
+    // config; the leaderboard needs it here because game modules load lazily.
+    unlockLevel: 2, scoreLabel: 'Time', lowerIsBetter: true,
     modes: [
       { id: 'easy', name: 'Beginner', desc: '9×9, 10 mines.' },
       { id: 'medium', name: 'Intermediate', desc: '16×16, 40 mines.' },
@@ -425,7 +427,7 @@ export const GAMES = [
     g1: '#16401f', g2: '#061308', tint: '#8bff6a',
     desc: 'Trick-shot mini golf with portals, bumpers and moving platforms.',
     controls: 'Drag from the ball to aim and set power',
-    unlockLevel: 2, scoreLabel: 'Par',
+    unlockLevel: 2, scoreLabel: 'Par', lowerIsBetter: true,
     modes: [
       { id: 'front9', name: 'Front Nine', desc: 'Nine designed holes.' },
       { id: 'back9', name: 'Back Nine', desc: 'Nine harder holes.' },

@@ -35,11 +35,23 @@ const RIVAL_NAMES = [
   'FuseBox', 'GridRunner', 'HexHex', 'IdleHands', 'JumpCut', 'KiloByte',
 ];
 
+/**
+ * Ranking direction. Golf counts strokes and Mine Grid counts seconds, so for
+ * those a *lower* score is the better one. Every sort, "best" and truncation
+ * below has to agree, or the boards rank backwards and — worse — trimming the
+ * history to 200 throws away exactly the runs worth keeping.
+ */
+const lowerWins = (gameId) => !!GAME_MAP[gameId]?.lowerIsBetter;
+const bestOf = (gameId, scores) => (lowerWins(gameId) ? Math.min(...scores) : Math.max(...scores));
+/** Comparator that puts the best run first. */
+const byRank = (gameId) => (lowerWins(gameId) ? (a, b) => a.score - b.score : (a, b) => b.score - a.score);
+const beats = (gameId, score, previous) => (lowerWins(gameId) ? score < previous : score > previous);
+
 /** Add a score to the local board and return its rank + whether it's a record. */
 export function submitScore(gameId, score, meta = {}) {
   if (!Number.isFinite(score)) return { rank: null, record: false };
   const list = (state.scores[gameId] ??= []);
-  const previousBest = list.length ? Math.max(...list.map((e) => e.score)) : 0;
+  const previousBest = list.length ? bestOf(gameId, list.map((e) => e.score)) : null;
 
   list.push({
     score: Math.round(score),
@@ -52,13 +64,18 @@ export function submitScore(gameId, score, meta = {}) {
     duration: Math.round(meta.duration || 0),
   });
 
-  // Keep the board bounded — 200 runs per game is plenty of history.
-  list.sort((a, b) => b.score - a.score);
+  // Keep the board bounded — 200 runs per game is plenty of history. Best
+  // first, so the trim drops the weakest runs rather than the strongest.
+  list.sort(byRank(gameId));
   if (list.length > 200) list.length = 200;
 
   touch('scores');
   const rank = list.findIndex((e) => e.score === Math.round(score)) + 1;
-  return { rank, record: score > previousBest, previousBest };
+  return {
+    rank,
+    record: previousBest === null || beats(gameId, score, previousBest),
+    previousBest,
+  };
 }
 
 function filterPeriod(entries, period) {
@@ -72,7 +89,7 @@ export function localBoard(gameId, { period = 'all', mode = null, limit = 50 } =
   let entries = (state.scores[gameId] || []).slice();
   if (mode) entries = entries.filter((e) => e.mode === mode);
   entries = filterPeriod(entries, period);
-  entries.sort((a, b) => b.score - a.score);
+  entries.sort(byRank(gameId));
   return entries.slice(0, limit).map((e, i) => ({
     rank: i + 1,
     name: state.profile.name,
@@ -92,7 +109,8 @@ function rivalRoster(gameId, period, size) {
   const seedKey = `${gameId}|${period}|${period === 'weekly' ? weekKey() : period === 'monthly' ? monthKey() : period === 'seasonal' ? currentSeason() || 'none' : 'all'}`;
   const rng = mulberry32(hashString(seedKey));
 
-  const playerBest = Math.max(...(state.scores[gameId] || []).map((e) => e.score), 0);
+  const own = (state.scores[gameId] || []).map((e) => e.score);
+  const playerBest = own.length ? bestOf(gameId, own) : 0;
   const baseline = playerBest > 0 ? playerBest : defaultBaseline(gameId);
 
   const rivals = [];
@@ -101,8 +119,13 @@ function rivalRoster(gameId, period, size) {
     const idx = Math.floor(rng() * names.length);
     const name = names.splice(idx, 1)[0] || `Player${i}`;
     // A long tail below the player's level plus a handful genuinely above it.
+    // Where lower wins, "better" means a smaller number, so the curve has to
+    // run the other way — otherwise the top rival posts an impossible round
+    // (0.12 × par is a hole-in-one on every hole).
     const rank01 = i / size;
-    const factor = 1.9 * (1 - rank01) ** 1.8 + 0.12 + rng() * 0.25;
+    const factor = lowerWins(gameId)
+      ? 0.72 + 1.8 * rank01 ** 1.6 + rng() * 0.2
+      : 1.9 * (1 - rank01) ** 1.8 + 0.12 + rng() * 0.25;
     rivals.push({
       name,
       score: Math.max(1, Math.round(baseline * factor)),
@@ -125,12 +148,12 @@ export function rivalBoard(gameId, { scope = 'global', period = 'all', limit = 5
   const rivals = rivalRoster(gameId, period, size);
 
   const playerEntries = filterPeriod(state.scores[gameId] || [], period);
-  const playerBest = playerEntries.length ? Math.max(...playerEntries.map((e) => e.score)) : null;
+  const playerBest = playerEntries.length ? bestOf(gameId, playerEntries.map((e) => e.score)) : null;
   if (playerBest !== null) {
     rivals.push({ name: state.profile.name, score: playerBest, at: Date.now(), isPlayer: true });
   }
 
-  rivals.sort((a, b) => b.score - a.score);
+  rivals.sort(byRank(gameId));
   return rivals.slice(0, limit).map((e, i) => ({ ...e, rank: i + 1 }));
 }
 

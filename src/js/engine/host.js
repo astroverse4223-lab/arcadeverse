@@ -16,6 +16,7 @@ import * as Input from '../core/input.js';
 import { el, clear, clamp, formatNumber, formatTime, mulberry32, hashString, dayKey } from '../core/util.js';
 import { GAME_MAP, modeName } from '../data/games.js';
 import { startRun, finishRun } from '../systems/runs.js';
+import { markSeasonParticipation } from '../systems/rewards.js';
 import { screenshot, toggleClip, updateIndicator, isRecording } from './recorder.js';
 import { getBoard } from '../systems/leaderboard.js';
 import { TouchControls } from './touch.js';
@@ -280,7 +281,7 @@ export class GameHost {
 
     this.setOverlay(el('div.panel', null, [
       el('h2', { text: summary.won ? 'Victory' : 'Game Over' }),
-      el('div.big-score', { text: summary.lowerIsBetter && this.meta.scoreLabel === 'Time' ? formatTime(summary.score) : formatNumber(summary.score) }),
+      el('div.big-score', { text: this.meta.scoreLabel === 'Time' ? formatTime(summary.score) : formatNumber(summary.score) }),
       el('div.dim', { text: label }),
       summary.isRecord ? el('div.new-record', { text: 'New Personal Record' }) : null,
       el('div.result-rows', null, [
@@ -342,6 +343,9 @@ export class GameHost {
 
     if (!this.unsubTick) this.unsubTick = onTick((dt) => this.tick(dt), 0);
     bus.emit(EV.GAME_START, { gameId: this.gameId, mode: this.mode });
+    // "Play during the <event>" — the seasonal achievements were unreachable
+    // because nothing ever recorded participation.
+    markSeasonParticipation();
     sfx('confirm');
   }
 

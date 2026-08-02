@@ -129,7 +129,6 @@ function defaults() {
     spin: { lastSpin: '', total: 0 },
 
     arcade: { machines: [], roomLevel: 1 },
-    mods: { enabled: {}, installed: [] },
     replays: [],
     cheats: { unlocked: [], active: {} },
     easterEggs: [],

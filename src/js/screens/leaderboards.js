@@ -81,7 +81,10 @@ export function leaderboardsScreen(params = {}) {
     table.appendChild(el('div.center', { style: { padding: '30px' } }, [el('div.spinner')]));
 
     const game = GAME_MAP[selection.game];
-    const lowerIsBetter = game.scoreLabel === 'Time' || game.id === 'golf' || game.id === 'mines';
+    // Read the direction from the registry, never from the display label:
+    // Dodge Storm and Laser Dodge are labelled "Time" but score seconds
+    // *survived*, so inferring from the label ranked their worst runs first.
+    const lowerIsBetter = !!game.lowerIsBetter;
     let rows = [];
     let source = '';
 
@@ -144,7 +147,8 @@ export function leaderboardsScreen(params = {}) {
             r.level ? el('span.chip', { style: { marginLeft: '8px' }, text: `Lv ${r.level}` }) : null,
           ]),
           el('td.dim', { text: relTime(typeof r.at === 'string' ? new Date(r.at).getTime() : r.at) }),
-          el('td.score', { text: lowerIsBetter && game.scoreLabel === 'Time' ? formatTime(r.score) : formatNumber(r.score) }),
+          // A score measured in seconds reads as a clock whichever way it ranks.
+          el('td.score', { text: game.scoreLabel === 'Time' ? formatTime(r.score) : formatNumber(r.score) }),
         ]))),
       ]),
     ]));
