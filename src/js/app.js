@@ -16,6 +16,7 @@ import { ensureDailyChallenges } from './systems/challenges.js';
 import { activeSeason, SEASON_INFO, markSeasonParticipation, findEgg } from './systems/rewards.js';
 import { screenshot, toggleClip, updateIndicator } from './engine/recorder.js';
 import { initCloud } from './core/cloud.js';
+import { initUpdates } from './core/updates.js';
 
 import { homeScreen } from './screens/home.js';
 import { libraryScreen, gameScreen, gameDetailScreen } from './screens/library.js';
@@ -72,6 +73,7 @@ async function boot() {
 
   setProgress(...BOOT_STEPS[4]);
   initCloud().catch(() => {});   // never block boot on the network
+  initUpdates().catch(() => {});
   registerScreens();
   initRouter(document.getElementById('screens'));
   registerGlobals();

@@ -1,6 +1,6 @@
 {
   "name": "arcadeverse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ArcadeVerse — a premium retro arcade platform for Windows",
   "main": "electron/main.js",
   "author": "ArcadeVerse",

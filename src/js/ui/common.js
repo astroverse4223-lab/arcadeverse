@@ -99,7 +99,7 @@ export function emptyState(icon, title, body) {
 let openModal = null;
 
 export function modal(content, { wide = false, onClose = null, dismissable = true } = {}) {
-  closeModal();
+  closeModal(true);
   const root = document.getElementById('modal-root');
   const panel = el(`div.modal.panel${wide ? '.wide' : ''}`, null, [].concat(content));
   const backdrop = el('div.modal-backdrop', {
@@ -107,7 +107,7 @@ export function modal(content, { wide = false, onClose = null, dismissable = tru
   }, [panel]);
 
   root.appendChild(backdrop);
-  openModal = { backdrop, onClose };
+  openModal = { backdrop, onClose, dismissable };
 
   const escHandler = (e) => {
     if (e.key === 'Escape' && dismissable) { e.stopPropagation(); closeModal(); }
@@ -116,15 +116,24 @@ export function modal(content, { wide = false, onClose = null, dismissable = tru
   openModal.escHandler = escHandler;
 
   sfx('click');
-  return { close: closeModal, panel };
+  return { close: () => closeModal(true), panel };
 }
 
-export function closeModal() {
-  if (!openModal) return;
+/**
+ * @param {boolean} force close even a modal marked `dismissable: false`.
+ *
+ * A non-dismissable modal is mid-transaction — the spin wheel has not paid out
+ * yet — so a stray Escape must not tear it down and hand back a free spin.
+ * Only the modal's own controls may force it closed.
+ */
+export function closeModal(force = false) {
+  if (!openModal) return false;
+  if (!openModal.dismissable && !force) return false;
   document.removeEventListener('keydown', openModal.escHandler, true);
   openModal.backdrop.remove();
   openModal.onClose?.();
   openModal = null;
+  return true;
 }
 
 export const isModalOpen = () => !!openModal;

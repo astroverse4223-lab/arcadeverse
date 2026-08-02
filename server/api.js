@@ -38,6 +38,19 @@ const clientIp = (req) =>
   || req.socket.remoteAddress
   || 'unknown';
 
+/**
+ * The desktop build runs on the `app://arcadeverse` origin, so every API call
+ * from it is cross-origin and needs CORS. Authentication is a Bearer token
+ * rather than a cookie, so a wildcard origin carries no ambient-authority
+ * risk — a hostile page still cannot obtain anyone's token.
+ */
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Max-Age': '86400',
+};
+
 function json(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -45,6 +58,7 @@ function json(res, status, payload) {
     'Content-Length': Buffer.byteLength(body),
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    ...CORS_HEADERS,
   });
   res.end(body);
 }
@@ -87,6 +101,13 @@ async function handle(req, res, url) {
   if (!path.startsWith('/api/')) return false;
 
   const ip = clientIp(req);
+
+  // Preflight: answer before any auth or database work.
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, CORS_HEADERS);
+    res.end();
+    return true;
+  }
 
   try {
     if (!db.isReady()) {

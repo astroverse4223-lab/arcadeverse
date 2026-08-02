@@ -387,3 +387,29 @@ body.touch-device #game-canvas { touch-action: none; }
   /* Hover lifts are meaningless without a cursor and cause sticky states. */
   .card.interactive:hover, .nav-tile:hover, .game-card:hover { transform: none; }
 }
+
+/* ------------------------------------------------------------------ *
+ * Update banner                                                       *
+ * ------------------------------------------------------------------ */
+
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 20px;
+  border-radius: 99px;
+  background: var(--panel-solid);
+  border: 1px solid var(--neon-1);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .6), 0 0 30px color-mix(in srgb, var(--neon-1) 30%, transparent);
+  font-size: .9rem;
+  animation: rise-in 420ms var(--ease-out) both;
+  max-width: calc(100vw - 24px);
+}
+@media (max-width: 560px) {
+  .update-banner { flex-wrap: wrap; justify-content: center; border-radius: 16px; text-align: center; }
+}

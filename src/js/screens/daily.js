@@ -145,7 +145,7 @@ export function openWheel() {
   let stopTick = null;
 
   const closeBtn = el('button.btn.ghost', {
-    onclick: () => { if (!spinning) closeModal(); },
+    onclick: () => { if (!spinning) closeModal(true); },
   }, ['Close']);
 
   modal([
@@ -163,7 +163,15 @@ export function openWheel() {
     dismissable: false,
     // Without this the animation subscriber survives the modal and keeps
     // spinning — and re-firing — against a canvas that is no longer on screen.
-    onClose: () => { stopTick?.(); stopTick = null; },
+    //
+    // Settling the prize here too makes the spin atomic: the wheel is committed
+    // the moment it starts turning, so no exit path — Escape, a route change,
+    // a reload — can drop the payout and hand back a free spin.
+    onClose: () => {
+      stopTick?.();
+      stopTick = null;
+      if (spinning) { spinning = false; applySpinResult(winner); }
+    },
   });
 
   const ctx = canvas.getContext('2d');
@@ -253,7 +261,7 @@ export function openWheel() {
         resultNode.className = 'center mt';
         spinBtn.textContent = 'Done';
         spinBtn.classList.remove('disabled');
-        spinBtn.onclick = () => { closeModal(); go('daily', {}, { replace: true }); };
+        spinBtn.onclick = () => { closeModal(true); go('daily', {}, { replace: true }); };
         draw();
       }
     });

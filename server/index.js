@@ -24,6 +24,8 @@ const zlib = require('node:zlib');
 const { pipeline } = require('node:stream');
 
 const ROOT = path.join(__dirname, '..');
+// Changes on every process start, so a redeploy is detectable by the client.
+const BUILD_ID = `${require('../package.json').version}-${Date.now().toString(36)}`;
 const SITE_DIR = path.join(ROOT, 'website');
 const APP_DIR = path.join(ROOT, 'src');
 const PORT = Number(process.env.PORT) || 3000;
@@ -114,6 +116,15 @@ const server = http.createServer(async (req, res) => {
       return send(res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
     }
 
+    // Always available, even with no database, and never cached.
+    if (pathname === '/version') {
+      return send(res, 200, JSON.stringify({ build: BUILD_ID }), {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Access-Control-Allow-Origin': '*',
+      });
+    }
+
     if (pathname === '/healthz') {
       return send(res, 200, JSON.stringify({ ok: true, uptime: process.uptime(), db: db.status() }), {
         'Content-Type': 'application/json; charset=utf-8',
@@ -155,7 +166,7 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': target.immutable
         ? 'public, max-age=604800'
-        : 'public, max-age=0, must-revalidate',
+        : ext === '.html' ? 'no-cache' : 'public, max-age=0, must-revalidate',
       ETag: etag,
       'Last-Modified': stat.mtime.toUTCString(),
       ...SECURITY_HEADERS,
